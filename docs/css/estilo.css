@@ -72,6 +72,7 @@ figure,
 table,
 fieldset,
 legend,
+ol,
 ul {
   margin: 0;
   padding: 0;
@@ -87,7 +88,7 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2.7rem, 1.6rem + 4.1vw, 5.6rem);
+  font-size: clamp(2.7rem, 0.3rem + 4.9vw, 5.6rem);
   line-height: 0.95;
 }
 
@@ -352,7 +353,8 @@ input {
 
 /* Campos de formulário: rótulo impresso em cima, valor matricial embaixo */
 
-.fields {
+.fields,
+.about dl {
   display: grid;
   grid-template-columns: repeat(var(--columns, 5), 1fr);
   border: solid var(--form);
@@ -363,13 +365,17 @@ input {
   margin: 1.4rem var(--gutter) 0;
 }
 
+.fields div,
+.about dl > div {
+  padding: 0.35rem 0.7rem 0.5rem;
+  border: solid var(--form);
+  border-width: 0 1px 1px 0;
+}
+
 .fields div {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0.35rem 0.7rem 0.5rem;
-  border: solid var(--form);
-  border-width: 0 1px 1px 0;
 }
 
 dt {
@@ -382,6 +388,77 @@ dt {
 tfoot output {
   font: 400 clamp(2rem, 3.6vw, 3.4rem) / 1 Matricial, monospace;
   text-align: right;
+}
+
+/* A ficha do projeto: os campos ficam em cima e o código de barras embaixo, como no boleto */
+
+.about {
+  padding: clamp(0.75rem, 1.6vw, 1.5rem) var(--gutter) clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.about dl {
+  grid-template-columns: 5fr 6fr;
+  margin-top: 1.4rem;
+}
+
+.about dl > :nth-child(3) {
+  grid-area: 1 / 2 / 3;
+}
+
+.about dl > :last-child {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.about dl > :last-child dt {
+  padding: 0.35rem 0.7rem;
+}
+
+.about p,
+.about ol {
+  max-width: 46rem;
+}
+
+.about ol {
+  padding-left: 1.2rem;
+}
+
+.about ol ::marker {
+  color: var(--form);
+}
+
+/* Cada parte do painel é um campo, e o campo inteiro é o link. As linhas entre eles são o fundo. */
+.about ul {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1px;
+  padding-top: 1px;
+  background: var(--line);
+  list-style: none;
+}
+
+.about ul li {
+  position: relative;
+  padding: 0.4rem 0.7rem 0.6rem;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-stretch: 85%;
+  line-height: 1.3;
+}
+
+.about ul li:hover {
+  background: var(--zebra);
+}
+
+.about ul a {
+  display: block;
+  font-weight: 600;
+}
+
+.about ul a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .caption {
@@ -1350,6 +1427,18 @@ footer p + p {
 }
 
 @media (max-width: 60rem) {
+  .about dl {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about dl > :nth-child(3) {
+    grid-area: auto / 1 / auto / -1;
+  }
+
+  .about ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   .slip,
   .answers {
     grid-template-columns: minmax(0, 1fr);
@@ -1435,6 +1524,14 @@ footer p + p {
 }
 
 @media (max-width: 44rem) {
+  .about dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .controls fieldset {
     width: 100%;
   }

@@ -12,7 +12,17 @@ import pandas as pd
 import pytest
 from formats import FORMATS
 
-from credit_risk import ROOT, SITE_DIR, bcb, features, final_model, panel, read_report
+from credit_risk import (
+    ROOT,
+    SITE_DIR,
+    bcb,
+    features,
+    final_model,
+    models,
+    panel,
+    read_report,
+    validation,
+)
 from credit_risk.explain import CARD_SIZE, shap_values
 from credit_risk.scorecard import Scorecard
 
@@ -87,6 +97,8 @@ ERRORS = {
     for name, block in BIAS["scenarios"]["final"][attribute]["groups"].items()
 }
 CLAIMS = {
+    "Cinco tipos de modelo": len(models.MODELS) == 5,
+    "quatro de cada cinco clientes": validation.FOLDS == 5,
     "A fatura pesou mais que o modelo": (
         MONEY["rule_expected"] - MONEY["rule"] > MONEY["expected"] - MONEY["rule_expected"]
     ),
