@@ -20,12 +20,12 @@ Decisões:
   com risco maior que as duas vizinhas costuma ser ruído, e é difícil de explicar a um cliente.
 - Seleção por IV (Information Value): entram só as variáveis com IV de ao menos 0,02
   (`IV_MIN`, abaixo disso o poder preditivo é desprezível na régua usual de crédito) e, entre
-  elas, as `max_variables` de maior IV. A busca testa 10 e 20 (ADR-0002): um Scorecard com
-  mais de 20 variáveis deixa de ser legível.
+  elas, as `max_variables` de maior IV. A busca testa 15 e 30. A segunda deixa
+  entrar todas; ela prevê melhor, mas a tabela perde clareza (ver o relatório da fase 3).
 - IV acima de 0,5 (`IV_SUSPICIOUS`) é bom demais para crédito e costuma ser vazamento:
   `fit_warnings` leva a variável para as notas do resumo do treino.
 - Nulos usam o WoE observado na própria faixa de ausentes (`metric_missing="empirical"`): em
-  crédito a falta de informação costuma dizer algo (quem não tem histórico no bureau, por
+  crédito a falta de informação costuma dizer algo (quem não informou um dado, por
   exemplo). O padrão do `optbinning` trataria todo nulo como risco médio (WoE zero).
 - Categoria nunca vista no treino: WoE zero (risco médio) na probabilidade e, no escore, os
   pontos da linha "Ausente", que é como o `optbinning` a indexa.

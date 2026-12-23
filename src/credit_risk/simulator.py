@@ -84,7 +84,7 @@ def problems(profile: Profile) -> list[str]:
     if not 0 < profile.limit <= MAX_LIMIT:
         found.append("O limite precisa ser maior que zero e de até NT$ 1 milhão.")
     values = (*profile.bill, *profile.paid)
-    if len(values) != 2 * len(MONTHS) or not np.isfinite(np.array(values, dtype=float)).all():
+    if len(values) != 2 * len(MONTHS) or any(pd.isna(v) or np.isinf(v) for v in values):
         return [*found, "Preencha a fatura e o pagamento dos seis meses."]
     if any(status not in STATUS for status in profile.status):
         return [*found, "Escolha a situação dos seis meses."]

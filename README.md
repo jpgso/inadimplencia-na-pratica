@@ -9,7 +9,7 @@ com dados abertos, três hipóteses do meu TCC sobre risco de crédito.
 
 | Hipótese do TCC | Resposta | O que sustenta |
 | --- | --- | --- |
-| Machine learning supera Scorecard e Regressão Logística | Confirmada | O XGBoost tem AUC de 0,787, contra 0,771 e 0,760. O ganho é consistente, mas pequeno |
+| Machine learning supera Scorecard e Regressão Logística | Confirmada | O XGBoost tem AUC de 0,787, contra 0,771 e 0,761. O ganho é consistente, mas pequeno |
 | Variáveis de comportamento aumentam a precisão em até 15% | Confirmado o ganho; o "15%" não pôde ser testado | A AUC sobe de 0,627 para 0,787, mas o cadastro desta base é pobre demais para uma comparação justa |
 | Um modelo complexo com explicações equilibra precisão e transparência | Confirmada, por uma regra técnica | A explicação reproduz o modelo e se repete entre treinos. Não foi testada com pessoas |
 
@@ -43,7 +43,7 @@ uv run just test
 - **Dados** em três camadas com DuckDB e SQL: o arquivo original, a versão limpa e 28 variáveis por cliente.
 - **Regras antes dos resultados.** Os critérios de cada hipótese estão em um commit anterior ao benchmark. Não foi às cegas: o
   [ADR-0003](docs/adr/0003-regras-das-hipoteses.md) conta o que já se sabia.
-- **Validação cruzada aninhada** em 80% dos clientes. O teste de 20% foi aberto uma vez, para os modelos do painel.
+- **Validação cruzada aninhada** em 80% dos clientes. O teste de 20% foi aberto só para os modelos do painel e não escolheu nada.
 - **Sem gênero, idade, escolaridade e estado civil** no modelo final. A auditoria mede o que sobra de diferença.
 
 As decisões, com os motivos, estão em [`docs/adr`](docs/adr).
@@ -53,7 +53,8 @@ As decisões, com os motivos, estão em [`docs/adr`](docs/adr).
 - Os clientes são de um banco de Taiwan, em 2005. Nada nos modelos vale para o Brasil. A página do Brasil usa só séries do Banco
   Central.
 - Todos já tinham cartão, e a base não traz renda, bens nem birôs.
-- Entre bons pagadores, o alerta errado é mais comum em homens e em quem tem 50 anos ou mais.
+- Entre bons pagadores, o alerta errado é mais comum em homens e nas pontas de idade. O grupo de idade mais atingido muda
+  entre a validação e o teste.
 - É um estudo. Não serve para decidir crédito de ninguém.
 
 ## Fontes

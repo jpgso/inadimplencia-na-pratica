@@ -43,6 +43,28 @@ def test_alert_share_is_exact_even_with_ties():
     assert list(fairness.alerts(ranked, 0.2)[lambda s: s].index) == [8, 9]
 
 
+def test_same_volume_alerts_every_tied_client():
+    # O modelo grosso empata 6 de 10 no topo; só 2 caberiam nos 20%.
+    coarse = pd.Series([1.0] * 6 + [0.0] * 4)
+    fine = pd.Series(np.arange(10, 0, -1) / 10)
+    y = pd.Series([1, 1, 1, 0, 0, 0, 1, 0, 0, 1])
+    by = pd.DataFrame({"gender": list("ABABABABAB")})
+    result = fairness.same_volume(y, [fine], [coarse], by)
+    assert result["alerts_drawn_at_random"] == 1.0
+    assert result["alert_share"] == 0.6
+    assert result["final"]["precision"] == result["mitigado"]["precision"] == 0.5
+
+
+def test_mitigated_scorer_runs_without_the_group_at_prediction():
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame(rng.normal(size=(400, 2)), columns=["a", "b"])
+    y = (X["a"] + rng.normal(size=400) > 0.5).astype(int)
+    group = pd.Series(rng.choice(["F", "M"], 400))
+    score, _ = fairness.mitigated_scorer(group)(X.iloc[:300], y.iloc[:300], X.iloc[300:])
+    assert score.shape == (100,)
+    assert ((score >= 0) & (score <= 1)).all()
+
+
 def test_audit_measures_both_gaps():
     # Grupo A: alerta em 2 de 10 bons e 6 de 10 maus. Grupo B: 1 de 10 e 3 de 10.
     rows = [("A", 0, 2), ("A", 1, 6), ("B", 0, 1), ("B", 1, 3)]

@@ -33,4 +33,5 @@ seis meses. O uso do limite separa pouco: 17% entre quem usa até 30% e 26% acim
 ## Vazamento
 
 Nenhuma variável vem de outubro. A mais forte sozinha, meses com atraso, tem AUC de 0,728. O limite de alarme é 0,95, e há um
-teste automático para ele. A idade sozinha não separa nada (0,500).
+teste automático para ele. A idade tem AUC de 0,500, mas não é inútil: o risco é maior nas duas pontas,
+e a AUC de uma variável só enxerga relações que sobem ou descem sempre.

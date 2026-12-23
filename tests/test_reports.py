@@ -6,6 +6,7 @@ import re
 import pytest
 
 from credit_risk import PROJECT_ROOT, REPORTS_DIR
+from credit_risk.fairness import SCENARIO_LABELS
 from credit_risk.figures import MODEL_LABELS, decimal
 from credit_risk.models import MODEL_NAMES
 
@@ -17,7 +18,8 @@ def load(name):
 
 
 def three(value):
-    return decimal(3)(value, None)
+    # Os JSON têm quatro casas: 0,7605 pode vir de 0,76051, então o 5 final sobe.
+    return decimal(3)(value + 1e-9, None)
 
 
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
@@ -52,10 +54,26 @@ def test_bias_tables_repeat_the_results():
         assert row.replace(".", ",") in text
 
 
+def test_same_volume_table_repeats_the_results():
+    text = (REPORTS_DIR / "explicacoes-e-vies.md").read_text(encoding="utf-8")
+    data = load("vies")["same_volume"]
+    for name, label in {"final": "Modelo final", "mitigado": SCENARIO_LABELS["mitigado"]}.items():
+        cells = []
+        for attribute in ("gender", "age"):
+            odds = data[name][attribute]["equalized_odds"]
+            low, high = (f"{100 * v + 1e-9:.1f}" for v in odds["interval"])
+            cells.append(f"{100 * odds['value'] + 1e-9:.1f} ({low} a {high})")
+        row = f"| {label} | {' | '.join(cells)} | {100 * data[name]['precision']:.1f}% |"
+        assert row.replace(".", ",") in text
+
+
 def test_readme_verdicts_match():
     text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     bench, explained = load("benchmark"), load("explicacoes")
     assert bench["h1"]["verdict"] == bench["h2"]["verdict"] == "confirmada"
     assert explained["h3"]["verdict"] == "confirmada"
+    rows = [line.split("|")[2].strip() for line in text.splitlines() if line.startswith("| ")]
+    assert rows[2].startswith("Confirmada") and rows[4].startswith("Confirmada")
+    assert rows[3].startswith("Confirmado o ganho")
     test_auc = load("cartoes_resultados")["tasks"]["default"]["metrics"]["auc"]
     assert f"a AUC foi {three(test_auc)}" in text

@@ -1,5 +1,7 @@
 """Benchmark: divisão, validação aninhada, bootstrap pareado e regras das hipóteses."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -87,3 +89,25 @@ def test_h2_and_h3_rules():
     assert hypotheses.h3(good, 1e-6, 0.9) == "confirmada"
     assert hypotheses.h3(good, 1e-6, 0.5) == "parcialmente confirmada"
     assert hypotheses.h3(good, 1e-3, 0.9) == "não confirmada"
+
+
+def test_near_ties_keep_the_simpler_configuration(monkeypatch):
+    X = pd.DataFrame({"a": np.arange(60.0)})
+    y = pd.Series([0, 1] * 30)
+    spec = SimpleNamespace(search_space=({"n": "simples"}, {"n": "flexivel"}))
+    monkeypatch.setattr(benchmark, "get_model_spec", lambda name: spec)
+    monkeypatch.setattr(
+        benchmark,
+        "fit_spec",
+        lambda name, params, X, y: SimpleNamespace(
+            predict_proba=lambda Z: np.zeros((len(Z), 2)), params=params
+        ),
+    )
+
+    def chosen(simple, flexible):
+        values = iter([simple] * 3 + [flexible] * 3)
+        monkeypatch.setattr(benchmark, "fast_auc", lambda *_: next(values))
+        return benchmark.tuned_scorer("x")(X, y, X)[1]["n"]
+
+    assert chosen(0.7801, 0.7804) == "simples"
+    assert chosen(0.780, 0.790) == "flexivel"

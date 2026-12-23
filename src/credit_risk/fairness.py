@@ -143,6 +143,36 @@ def audit(y: pd.Series, flagged: list[pd.Series], group: pd.Series, n_boot: int 
     }
 
 
+def same_volume(y: pd.Series, final: list[pd.Series], other: list[pd.Series], by) -> dict:
+    """Compara dois cenários sem depender de sorteio nos empates (análise posterior, ADR-0004).
+
+    O modelo mitigado dá notas grossas: muitos clientes empatam no corte dos 20%. Aqui ele alerta
+    todos os empatados, e o modelo final alerta a mesma quantidade, os seus de maior risco.
+    """
+    flags: dict[str, list[pd.Series]] = {"final": [], "mitigado": []}
+    drawn = []
+    for ours, theirs in zip(final, other, strict=True):
+        theirs = theirs.round(12)
+        places = round(ALERT_SHARE * len(theirs))
+        cut = theirs.nlargest(places).min()
+        flags["mitigado"].append(theirs >= cut)
+        flags["final"].append(alerts(ours, float((theirs >= cut).mean())))
+        above = int((theirs > cut).sum())
+        # Se todos os empatados cabem no alerta, não houve sorteio.
+        drawn.append(0.0 if (theirs >= cut).sum() == places else (places - above) / places)
+    return {
+        "alerts_drawn_at_random": round(float(np.mean(drawn)), 4),
+        "alert_share": round(float(np.mean([f.mean() for f in flags["mitigado"]])), 4),
+        **{
+            name: {
+                "precision": round(float(np.mean([y[f].mean() for f in flagged])), 4),
+                **{a: audit(y, flagged, by[a]) for a in by},
+            }
+            for name, flagged in flags.items()
+        },
+    }
+
+
 def recoverable(frame: pd.DataFrame) -> dict[str, float]:
     """Quanto do gênero e da idade as variáveis do modelo final deixam adivinhar."""
     X = frame[FINAL_COLUMNS]
@@ -182,6 +212,8 @@ def run(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
             "precision": round(hit, 4),
             **{attribute: audit(y, flagged, by[attribute]) for attribute in by},
         }
+    parts = {n: [p.droplevel(0) for _, p in scores[n].groupby(level=0)] for n in scores}
+    result["same_volume"] = same_volume(y, parts["final"], parts["mitigado"], by)
     return result, scores
 
 

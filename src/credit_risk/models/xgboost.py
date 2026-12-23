@@ -13,7 +13,7 @@ Decisões:
 - Peso por linha (`sample_weight`), calculado em cada `fit` com o alvo da parte de treino. Um
   `scale_pos_weight` fixo no código teria de ser calculado antes, com dados de fora do `fit`.
 - `tree_method="hist"`: agrupa cada variável em faixas antes de procurar cortes; é o método
-  rápido para centenas de milhares de linhas, e o resultado praticamente não muda.
+  rápido, e o resultado praticamente não muda.
 - `learning_rate=0.05` com 200 ou 400 árvores: passos pequenos e muitas árvores generalizam
   melhor que passos grandes e poucas árvores.
 - `subsample=0.8` e `colsample_bytree=0.5`: cada árvore vê 80% das linhas e metade das colunas,

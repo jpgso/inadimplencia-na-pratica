@@ -480,5 +480,187 @@
   "recoverable": {
     "gender_auc": 0.6054,
     "age_r2": 0.0347
+  },
+  "same_volume": {
+    "alerts_drawn_at_random": 1.0,
+    "alert_share": 0.2712,
+    "final": {
+      "precision": 0.4976,
+      "gender": {
+        "groups": [
+          {
+            "group": "Homens",
+            "clients": 9542,
+            "default_rate": 0.241,
+            "alert_rate": 0.2981,
+            "alert_among_good": 0.1927,
+            "alert_among_bad": 0.6299
+          },
+          {
+            "group": "Mulheres",
+            "clients": 14430,
+            "default_rate": 0.2082,
+            "alert_rate": 0.2534,
+            "alert_among_good": 0.1637,
+            "alert_among_bad": 0.5943
+          }
+        ],
+        "parity": {
+          "value": 0.0447,
+          "interval": [
+            0.0334,
+            0.0553
+          ]
+        },
+        "equalized_odds": {
+          "value": 0.0355,
+          "interval": [
+            0.0235,
+            0.0605
+          ]
+        },
+        "relevant": false
+      },
+      "age": {
+        "groups": [
+          {
+            "group": "30 a 39",
+            "clients": 9018,
+            "default_rate": 0.2013,
+            "alert_rate": 0.2464,
+            "alert_among_good": 0.1625,
+            "alert_among_bad": 0.5792
+          },
+          {
+            "group": "40 a 49",
+            "clients": 5158,
+            "default_rate": 0.2284,
+            "alert_rate": 0.2619,
+            "alert_among_good": 0.1617,
+            "alert_among_bad": 0.6005
+          },
+          {
+            "group": "50 ou mais",
+            "clients": 2120,
+            "default_rate": 0.2514,
+            "alert_rate": 0.3057,
+            "alert_among_good": 0.1981,
+            "alert_among_bad": 0.626
+          },
+          {
+            "group": "Até 29",
+            "clients": 7676,
+            "default_rate": 0.2316,
+            "alert_rate": 0.297,
+            "alert_among_good": 0.1929,
+            "alert_among_bad": 0.6421
+          }
+        ],
+        "parity": {
+          "value": 0.0593,
+          "interval": [
+            0.0449,
+            0.0791
+          ]
+        },
+        "equalized_odds": {
+          "value": 0.0629,
+          "interval": [
+            0.042,
+            0.1003
+          ]
+        },
+        "relevant": true
+      }
+    },
+    "mitigado": {
+      "precision": 0.4918,
+      "gender": {
+        "groups": [
+          {
+            "group": "Homens",
+            "clients": 9542,
+            "default_rate": 0.241,
+            "alert_rate": 0.2913,
+            "alert_among_good": 0.1883,
+            "alert_among_bad": 0.6157
+          },
+          {
+            "group": "Mulheres",
+            "clients": 14430,
+            "default_rate": 0.2082,
+            "alert_rate": 0.2579,
+            "alert_among_good": 0.1698,
+            "alert_among_bad": 0.5928
+          }
+        ],
+        "parity": {
+          "value": 0.0334,
+          "interval": [
+            0.0221,
+            0.0441
+          ]
+        },
+        "equalized_odds": {
+          "value": 0.0229,
+          "interval": [
+            0.0121,
+            0.0481
+          ]
+        },
+        "relevant": false
+      },
+      "age": {
+        "groups": [
+          {
+            "group": "30 a 39",
+            "clients": 9018,
+            "default_rate": 0.2013,
+            "alert_rate": 0.2517,
+            "alert_among_good": 0.1698,
+            "alert_among_bad": 0.5769
+          },
+          {
+            "group": "40 a 49",
+            "clients": 5158,
+            "default_rate": 0.2284,
+            "alert_rate": 0.2651,
+            "alert_among_good": 0.1669,
+            "alert_among_bad": 0.5968
+          },
+          {
+            "group": "50 ou mais",
+            "clients": 2120,
+            "default_rate": 0.2514,
+            "alert_rate": 0.3058,
+            "alert_among_good": 0.2029,
+            "alert_among_bad": 0.6123
+          },
+          {
+            "group": "Até 29",
+            "clients": 7676,
+            "default_rate": 0.2316,
+            "alert_rate": 0.2886,
+            "alert_among_good": 0.1856,
+            "alert_among_bad": 0.6301
+          }
+        ],
+        "parity": {
+          "value": 0.0541,
+          "interval": [
+            0.0372,
+            0.0741
+          ]
+        },
+        "equalized_odds": {
+          "value": 0.0532,
+          "interval": [
+            0.0352,
+            0.0906
+          ]
+        },
+        "relevant": true
+      }
+    }
   }
 }

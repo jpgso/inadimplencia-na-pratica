@@ -34,3 +34,10 @@ informação.
 O art. 20 da [Lei 13.709/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709compilado.htm) dá ao titular o
 direito de pedir revisão de decisões automatizadas, inclusive as de crédito, e informações sobre os critérios usados. É o
 motivo prático para explicar cada decisão. A base é estrangeira e anônima, então a lei entra só como contexto.
+
+## Acrescentado depois dos resultados
+
+A revisão mostrou que o cenário `mitigado` dá notas grossas: milhares de clientes empatam no corte dos 20%, e um sorteio decidia
+quem recebia o alerta. A regra dos 20% ficou como estava, mas o relatório tira as conclusões de outra comparação, em
+`same_volume`: o mitigado alerta todos os empatados, e o modelo final alerta a mesma quantidade. A contagem de variáveis
+invertidas do Scorecard também veio depois.

@@ -14,10 +14,10 @@ modelo que não o viu. São 5 partes, sorteadas 3 vezes, e a configuração de c
 | Modelo | AUC (intervalo de 95%) | KS | Gini | PR-AUC |
 | --- | --- | --- | --- | --- |
 | XGBoost | 0,787 (0,780 a 0,794) | 0,432 | 0,574 | 0,558 |
-| Random Forest | 0,786 (0,779 a 0,793) | 0,434 | 0,573 | 0,556 |
+| Random Forest | 0,787 (0,779 a 0,793) | 0,434 | 0,573 | 0,556 |
 | Rede neural | 0,777 (0,769 a 0,784) | 0,423 | 0,554 | 0,541 |
 | Scorecard | 0,771 (0,764 a 0,778) | 0,419 | 0,543 | 0,535 |
-| Regressão Logística | 0,760 (0,753 a 0,768) | 0,413 | 0,521 | 0,503 |
+| Regressão Logística | 0,761 (0,753 a 0,768) | 0,413 | 0,521 | 0,503 |
 
 Acurácia do XGBoost: 75,5%, abaixo dos 77,9% de quem chuta "todos pagam". Isso não é defeito: os pesos de classe fazem o
 modelo alertar mais gente de propósito. É a melhor razão para não julgar crédito por acurácia. Pelo mesmo motivo, o Brier
@@ -38,7 +38,7 @@ O que diminui o entusiasmo:
 
 ![AUC por modelo e conjunto de variáveis](figures/auc_por_conjunto.png)
 
-Só com o cadastro, os cinco modelos ficam entre 0,617 e 0,627. Com seis meses de comportamento, vão de 0,760 a 0,787. O Gini
+Só com o cadastro, os cinco modelos ficam entre 0,617 e 0,627. Com seis meses de comportamento, vão de 0,761 a 0,787. O Gini
 mais que dobra em todos: ganho de 110% a 132%.
 
 **Isso não quer dizer que o TCC subestimou o efeito.** O "até 15%" supõe um banco que já conhece renda, emprego e histórico
@@ -50,6 +50,8 @@ cinco modelos: de 0,017 a 0,044 de AUC, ou 6% a 20% de Gini. No XGBoost, 7%.
 
 ## Limites
 
+- A Regressão Logística daqui usa as variáveis quase como vieram. A do painel, com outra transformação, chega a 0,764. A H1 não
+  mudaria.
 - O intervalo mede a sorte de quais clientes aparecem, não a de treinar em outra base.
 - Cada modelo teve só duas configurações. Uma busca maior poderia mudar diferenças pequenas, como a da rede neural.
 - Clientes de Taiwan, em 2005, que já tinham cartão. Nada aqui vale para o Brasil nem para quem pede o primeiro crédito.

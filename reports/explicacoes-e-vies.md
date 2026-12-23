@@ -29,11 +29,16 @@ Três clientes, escolhidos por regra (os mais perto dos pontos de 10%, 80% e 97%
 
 A regra verifica se a explicação é fiel ao modelo. Ela não testa se um cliente ou um analista a entenderia.
 
-**O Scorecard também não é transparente de graça.** Ele preferiu usar as 24 variáveis, e em 6 delas os pontos saíram ao
-contrário: no uso do limite em setembro, por exemplo, quem usa mais ganha mais pontos, embora pague menos. Isso acontece quando variáveis
-parecidas entram juntas. Um banco cortaria variáveis até a tabela fazer sentido, com alguma perda de AUC, então o rival aqui é
-favorecido na precisão e prejudicado na clareza. A tabela inteira está em
-[`scorecard_pontos.csv`](scorecard_pontos.csv). Essa conferência foi feita depois dos resultados e não entrou na regra.
+As duas medidas têm ressalvas. Os cinco treinos dividem 75% das linhas e a mesma semente, o que favorece a repetição. E o modelo
+final foi escolhido entre quatro candidatos nesses mesmos clientes, enquanto o Scorecard passou por validação aninhada. O
+segundo colocado ficou a 0,0004 de AUC, então a vantagem é mínima.
+
+**O Scorecard também não é transparente de graça.** Ele usou as 24 variáveis, e em 6 delas os pontos saíram ao contrário. O caso
+mais grave é o de meses com atraso: quem nunca atrasou ganha 4 pontos, e quem atrasou quatro meses ou mais ganha 59, embora
+pague muito menos. Outras variáveis de atraso compensam, e a nota final continua ordenando bem, mas ninguém defenderia essa
+tabela diante de um cliente. Isso acontece quando variáveis parecidas entram juntas. Um banco cortaria variáveis até a tabela
+fazer sentido, com alguma perda de AUC. A tabela está em [`scorecard_pontos.csv`](scorecard_pontos.csv). Essa conferência foi
+feita depois dos resultados e não entrou na regra.
 
 ## O alerta atinge os grupos de forma parecida?
 
@@ -48,9 +53,10 @@ O alerta vai para os 20% de maior risco. Entre eles, 57% não pagaram.
 | 40 a 49 | 5.158 | 22,8% | 10,2% | 51,2% |
 | 50 ou mais | 2.120 | 25,1% | 13,7% | 53,7% |
 
-A maior diferença de erro é de 4,2 pontos entre os gêneros e 6,7 entre as idades. A da idade passa do limite de 5 pontos
-marcado para discussão. Parte disso acompanha a inadimplência de cada grupo, mas um bom pagador de 50 anos ou mais ainda
-recebe alerta errado com mais frequência que um de 35.
+A maior diferença de erro é de 4,2 pontos entre os gêneros (2,1 a 6,8) e 6,7 entre as idades (4,4 a 10,6). A da idade passa do
+limite de 5 pontos marcado para discussão. Na parte de clientes que recebe o alerta, certo ou errado, a diferença é de 4,0
+pontos entre os gêneros e 6,3 entre as idades. Parte disso acompanha a inadimplência de cada grupo, mas um bom pagador homem
+ainda recebe alerta errado com mais frequência que uma boa pagadora.
 
 ## Dá para melhorar?
 
@@ -62,12 +68,22 @@ recebe alerta errado com mais frequência que um de 35.
 | Com gênero | 0,787 | 6,0 | 6,7 | 57% |
 | Com idade | 0,787 | 4,6 | 9,1 | 57% |
 | Com os quatro | 0,789 | 6,1 | 8,5 | 57% |
-| Treinado para aproximar os erros | 0,731 | 1,3 | 5,9 | 49% |
+| Treinado para aproximar os erros* | 0,731 | 1,3 | 5,9 | 49% |
 
-- **Deixar os dados pessoais de fora é a escolha certa aqui.** Incluí-los quase não melhora a previsão e aumenta as
-  diferenças.
-- **Forçar a igualdade saiu caro.** A diferença entre gêneros quase some, a da idade pouco muda, e o alerta acerta menos.
-  Parte da queda na AUC vem do método, que mistura poucos modelos e dá notas grossas. O modelo final não o usa.
+\* Não compare esta linha com as outras. Este método dá notas grossas: milhares de clientes empatam no corte dos 20%, e todos os
+alertas saíram de um sorteio entre eles. A comparação justa alerta todos os empatados, 27% dos clientes, e a mesma quantidade no
+modelo final:
+
+| Com 27% de alertas | Diferença entre gêneros | Diferença entre idades | Alertados que não pagaram |
+| --- | --- | --- | --- |
+| Modelo final | 3,6 (2,4 a 6,1) | 6,3 (4,2 a 10,0) | 49,8% |
+| Treinado para aproximar os erros | 2,3 (1,2 a 4,8) | 5,3 (3,5 a 9,1) | 49,2% |
+
+- **Deixar os dados pessoais de fora é a escolha certa aqui.** Incluí-los quase não melhora a previsão. O gênero ainda aumenta a
+  diferença entre homens e mulheres. Com a idade o sinal é o mesmo, mas menos seguro.
+- **Treinar para aproximar os erros custou pouco e ajudou pouco.** As diferenças caem cerca de um ponto, dentro da margem de erro.
+  O modelo final não usa o método por outro motivo: com tantos empates, ele não serve para ordenar clientes nem para calcular
+  perdas.
 - **Tirar a coluna não apaga a informação.** Com as outras variáveis, adivinhar o gênero fica só um pouco melhor que um sorteio
   (AUC de 0,605), e a idade quase não aparece (R² de 0,03).
 

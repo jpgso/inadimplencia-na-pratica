@@ -30,7 +30,7 @@ def test_fields_reach_the_right_month():
 def test_saved_model_ranks_the_profiles(model):
     p = {name: simulator.score(model[0], profile, model[1]) for name, profile in PROFILES.items()}
     good, tight, late = (p[name].probability for name in PROFILES)
-    assert good < tight < late
+    assert (good, tight, late) == pytest.approx((0.0391, 0.1255, 0.6625), abs=1e-3)
     assert p["Começou a atrasar"].band == "alto"
     assert p["Paga tudo em dia"].band == "baixo"
 

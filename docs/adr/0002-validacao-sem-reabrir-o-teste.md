@@ -18,5 +18,7 @@ painel. Usá-lo de novo para comparar cinco modelos o transformaria em parte da 
 
 ## Consequências
 
+- Depois de aberto, o teste foi lido mais uma vez, para detalhar o modelo de endividamento entre quem ainda não estava
+  endividado. O ajuste era o mesmo, e nada foi escolhido com esse número.
 - O intervalo cobre a variação de quais clientes aparecem, não a de treinar em outra amostra.
 - Os números do benchmark são de validação cruzada. O único resultado de teste do projeto é o dos modelos do painel.

@@ -35,7 +35,8 @@ Três ressalvas:
 
 A base é a [Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) (Yeh,
 2009; CC BY 4.0): clientes de cartão de um banco de Taiwan, em 2005. Depois de tirar 35 repetidos, 23.972 clientes foram
-para o treino e 5.993 para o teste, aberto uma única vez.
+para o treino e 5.993 para o teste, aberto uma única vez para medir os modelos.
+Uma segunda leitura, sem escolher nada, detalhou o endividamento entre quem ainda não estava endividado.
 
 | Modelo | AUC (intervalo de 95%) | KS | Gini | Brier |
 |--------|------------------------|----|------|-------|

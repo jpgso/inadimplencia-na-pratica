@@ -87,7 +87,7 @@ def auc_by_set(data: dict) -> plt.Figure:
     for i, model in enumerate(order):
         value = data["models"][f"{model}__completo"]["auc"]
         ax.annotate(
-            f"{value:.3f}".replace(".", ","),
+            f"{value + 1e-9:.3f}".replace(".", ","),
             (value, i),
             (0, 9),
             textcoords="offset points",
@@ -127,8 +127,9 @@ def importance(data: dict) -> plt.Figure:
 
 
 def bias(data: dict) -> plt.Figure:
-    names = list(SCENARIO_LABELS)[::-1]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True, sharex=True)
+    # O mitigado fica fora: nele o corte dos 20% é um sorteio (ver o relatório).
+    names = [n for n in SCENARIO_LABELS if n != "mitigado"][::-1]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True, sharex=True)
     for ax, (attribute, title) in zip(
         axes, {"gender": "Entre os gêneros", "age": "Entre as idades"}.items(), strict=True
     ):
