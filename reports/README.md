@@ -51,8 +51,8 @@ sobe quando um pagamento aumenta ([ADR-0008](../docs/adr/0008-modelo-coerente-e-
 | Sem a trava | 0,787 | 0,133 | 50% | 45% |
 | Modelo final | 0,787 | 0,134 | 0% | 0% |
 
-A fatura ficou livre. Entre os clientes com dois meses de atraso, não pagaram 75% dos que usavam de 30% a 80% do limite e 66% dos que
-usavam mais, então uma fatura maior muitas vezes baixa a chance.
+A fatura e o limite ficaram livres e podem mexer para os dois lados. Entre os clientes com dois meses de atraso, não pagaram 75% dos que
+usavam de 30% a 80% do limite e 66% dos que usavam mais, então uma fatura maior muitas vezes baixa a chance.
 
 **Confirmada pela regra.** O modelo final supera o Scorecard em 0,021 e o de 24 variáveis em 0,016 (0,012 a 0,019). As parcelas somam a
 saída do modelo com erro de 0,000004, e as dez variáveis mais importantes se repetem em 90% entre os cinco treinos. Nenhuma pessoa testou se

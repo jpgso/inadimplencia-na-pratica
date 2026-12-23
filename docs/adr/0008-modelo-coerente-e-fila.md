@@ -22,15 +22,18 @@ A revisão do projeto achou três problemas:
 4. Cada ordem da fila é medida pelos inadimplentes e pelo dinheiro que os 20% primeiros alcançam, ao lado de sorteio, maior fatura, maior
    atraso e taxa média do atraso vezes a fatura.
 
-## Por que a fatura ficou livre
+## Por que a fatura e o limite ficaram livres
 
 Mais dívida deveria significar mais risco, mas a base não confirma. Entre os clientes com dois meses de atraso, não pagaram 75% dos que
 usavam de 30% a 80% do limite e 66% dos que usavam mais. Entre os que estavam em dia, quem quase não usava o cartão atrasou mais do que
 quem usava um pouco.
 
 Travar também a fatura custaria 0,005 de AUC, medidos na mesma validação, e faria o modelo errar em 3 pontos a chance de 4.170 clientes em
-dia que quase não usavam o cartão. O preço de deixar livre: subir a fatura de setembro em 10% do limite
-ainda baixa a chance de 67% dos clientes. A página avisa. Em um banco, a escolha seria da política de crédito.
+dia que quase não usavam o cartão. O preço de deixar livre: subir a fatura de setembro em 10% do limite ainda baixa a chance de 67% dos
+clientes.
+
+Dobrar o limite baixa a chance de 64% dos clientes e sobe a de 36%, em parte porque o mesmo pagamento vira uma fatia menor do limite.
+A página avisa sobre os dois. Em um banco, a escolha seria da política de crédito.
 
 ## Consequências
 
