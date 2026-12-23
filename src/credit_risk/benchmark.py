@@ -23,7 +23,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 
 from credit_risk import DATA_DIR, REPORTS_DIR, SEED, features, hypotheses
 from credit_risk.evaluate import compute_metrics
-from credit_risk.models import MODEL_NAMES, TRADITIONAL_MODELS, get_model_spec
+from credit_risk.models import FREE_SCORECARD, MODEL_NAMES, TRADITIONAL_MODELS, get_model_spec
 from credit_risk.preprocessing import column_kinds
 
 FOLDS, REPEATS, INNER_FOLDS = 5, 3, 3
@@ -178,7 +178,9 @@ def summarize(scores: pd.DataFrame, chosen: dict, y: pd.Series, boot: pd.DataFra
             "configs": {c: configs.count(c) for c in sorted(set(configs))},
         }
     full = {m: key(m, "completo") for m in MODEL_NAMES}
-    main = [difference(boot, full[MAIN_ML], full[t]) for t in TRADITIONAL_MODELS]
+    free = key(FREE_SCORECARD, "completo")
+    # O Scorecard mudou depois dos resultados: a H1 tem de valer também contra o antigo (ADR-0006).
+    main = [difference(boot, full[MAIN_ML], c) for c in (*map(full.get, TRADITIONAL_MODELS), free)]
     h1_all = {
         f"{ml} - {t}": rounded(difference(boot, full[ml], full[t]))
         for ml in MODEL_NAMES
@@ -212,7 +214,12 @@ def summarize(scores: pd.DataFrame, chosen: dict, y: pd.Series, boot: pd.DataFra
             "majority_accuracy": round(float(1 - y.mean()), 4),
         },
         "models": models,
-        "h1": {"verdict": hypotheses.h1(main), "differences": h1_all},
+        "h1": {
+            "verdict": hypotheses.h1(main),
+            "differences": h1_all,
+            "against_free_scorecard": rounded(main[-1]),
+            "cost_of_sign_rule": rounded(difference(boot, free, full["scorecard"])),
+        },
         "h2": {
             "verdict": hypotheses.h2(behavior),
             "behavior_over_registration": behavior_table,
@@ -236,6 +243,8 @@ def run(frame: pd.DataFrame, sets: Sequence[str] = SETS, models: Sequence[str] =
         for s in sets
         for m in models
     }
+    free = key(FREE_SCORECARD, "completo")
+    jobs[free] = (tuned_scorer(FREE_SCORECARD), train[list(features.FEATURE_SETS["completo"])])
     scores, chosen = cross_scores(jobs, y)
     return scores, chosen, y
 

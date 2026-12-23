@@ -25,6 +25,7 @@ N_JOBS = 1
 
 MODEL_NAMES: tuple[str, ...] = ("scorecard", "logistic", "random_forest", "xgboost", "mlp")
 TRADITIONAL_MODELS: tuple[str, ...] = ("scorecard", "logistic")
+FREE_SCORECARD = "scorecard_livre"  # referência sem a regra de sinal (ADR-0006)
 ML_MODELS: tuple[str, ...] = ("random_forest", "xgboost", "mlp")
 
 
@@ -64,8 +65,10 @@ def balanced_sample_weight(y: pd.Series) -> dict[str, np.ndarray]:
 
 def get_model_spec(name: str) -> ModelSpec:
     """Importa `credit_risk.models.<name>` e devolve o `SPEC` dele."""
-    if name not in MODEL_NAMES:
+    if name not in (*MODEL_NAMES, FREE_SCORECARD):
         raise KeyError(f"Modelo desconhecido: '{name}'. Use um de {', '.join(MODEL_NAMES)}.")
+    if name == FREE_SCORECARD:
+        return importlib.import_module(f"{__name__}.scorecard").FREE_SPEC
     module_name = f"{__name__}.{name}"
     try:
         module = importlib.import_module(module_name)

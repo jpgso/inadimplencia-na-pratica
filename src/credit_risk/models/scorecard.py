@@ -20,8 +20,11 @@ Decisões:
   com risco maior que as duas vizinhas costuma ser ruído, e é difícil de explicar a um cliente.
 - Seleção por IV (Information Value): entram só as variáveis com IV de ao menos 0,02
   (`IV_MIN`, abaixo disso o poder preditivo é desprezível na régua usual de crédito) e, entre
-  elas, as `max_variables` de maior IV. A busca testa 15 e 30. A segunda deixa
-  entrar todas; ela prevê melhor, mas a tabela perde clareza (ver o relatório da fase 3).
+  elas, as `max_variables` de maior IV. A busca testa 15 e 30.
+- Sem pontos invertidos (ADR-0006): variáveis parecidas juntas fazem a regressão compensar uma com
+  a outra, e faixas mais seguras passam a valer menos pontos. Dentro do `fit`, sai a variável de
+  pior sinal até todas concordarem com os dados. `FREE_SPEC` é a versão sem essa regra, mantida
+  só para comparação.
 - IV acima de 0,5 (`IV_SUSPICIOUS`) é bom demais para crédito e costuma ser vazamento:
   `fit_warnings` leva a variável para as notas do resumo do treino.
 - Nulos usam o WoE observado na própria faixa de ausentes (`metric_missing="empirical"`): em
@@ -45,11 +48,13 @@ Decisões:
 """
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from optbinning import BinningProcess, Scorecard
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
@@ -61,16 +66,15 @@ IV_SUSPICIOUS: float = 0.5
 MISSING_LABEL = "Ausente"
 
 
-def build(kinds: ColumnKinds, params: Mapping[str, Any]) -> Pipeline:
-    """Pipeline novo, sem ajuste, com um único passo: o `Scorecard` com o próprio binning."""
-    numeric = list(kinds.numeric)
-    categorical = list(kinds.categorical)
+def _regression() -> LogisticRegression:
+    return LogisticRegression(class_weight="balanced", max_iter=1000)
+
+
+def _card(numeric: list[str], categorical: list[str], max_variables: int) -> Scorecard:
     binning_process = BinningProcess(
         variable_names=numeric + categorical,
         categorical_variables=categorical,
-        selection_criteria={
-            "iv": {"min": IV_MIN, "strategy": "highest", "top": params["max_variables"]}
-        },
+        selection_criteria={"iv": {"min": IV_MIN, "strategy": "highest", "top": max_variables}},
         max_n_prebins=20,
         min_prebin_size=0.05,
         binning_fit_params={column: {"monotonic_trend": "auto_asc_desc"} for column in numeric},
@@ -78,15 +82,77 @@ def build(kinds: ColumnKinds, params: Mapping[str, Any]) -> Pipeline:
             column: {"metric_missing": "empirical"} for column in numeric + categorical
         },
     )
-    model = Scorecard(
+    return Scorecard(
         binning_process=binning_process,
-        estimator=LogisticRegression(class_weight="balanced", max_iter=1000),
+        estimator=_regression(),
         scaling_method="pdo_odds",
         scaling_method_params={"pdo": 20, "odds": 50, "scorecard_points": 600},
         reverse_scorecard=False,
         rounding=True,
     )
+
+
+def consistent_variables(woe: pd.DataFrame, y: pd.Series) -> list[str]:
+    """Tira, uma a uma, a variável de pior sinal até nenhuma ficar invertida.
+
+    O WoE é maior nas faixas seguras, então o coeficiente para o risco tem de ser negativo.
+    """
+    kept = list(woe.columns)
+    while len(kept) > 1:
+        coefficients = _regression().fit(woe[kept], y).coef_[0]
+        worst = int(np.argmax(coefficients))
+        if coefficients[worst] < 0:
+            break
+        kept.pop(worst)
+    return kept
+
+
+class ConsistentScorecard(ClassifierMixin, BaseEstimator):
+    """Scorecard só com variáveis cujos pontos seguem os dados (ADR-0006)."""
+
+    def __init__(self, numeric=(), categorical=(), max_variables=15):
+        self.numeric = numeric
+        self.categorical = categorical
+        self.max_variables = max_variables
+
+    def fit(self, X: pd.DataFrame, y: pd.Series):
+        first = _card(list(self.numeric), list(self.categorical), self.max_variables)
+        process = first.binning_process.fit(X, y)
+        kept = consistent_variables(process.transform(X, metric="woe"), y)
+        self.variables_ = kept
+        self.card_ = _card(
+            [c for c in self.numeric if c in kept],
+            [c for c in self.categorical if c in kept],
+            self.max_variables,
+        ).fit(X[self._columns()], y)
+        self.classes_ = np.array([0, 1])
+        return self
+
+    def _columns(self) -> list[str]:
+        return [c for c in (*self.numeric, *self.categorical) if c in self.variables_]
+
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        return self.card_.predict_proba(X[self._columns()])
+
+    def score_points(self, X: pd.DataFrame) -> np.ndarray:
+        return self.card_.score(X[self._columns()])
+
+
+def build(kinds: ColumnKinds, params: Mapping[str, Any]) -> Pipeline:
+    """Pipeline novo, sem ajuste, com um único passo: o Scorecard com o próprio binning."""
+    model = ConsistentScorecard(tuple(kinds.numeric), tuple(kinds.categorical), **params)
     return Pipeline([("model", model)])
+
+
+def build_free(kinds: ColumnKinds, params: Mapping[str, Any]) -> Pipeline:
+    """A primeira versão, que aceita pontos invertidos."""
+    card = _card(list(kinds.numeric), list(kinds.categorical), params["max_variables"])
+    return Pipeline([("model", card)])
+
+
+def _fitted_card(pipeline: Pipeline) -> Scorecard:
+    model = pipeline.named_steps["model"]
+    return getattr(model, "card_", model)
 
 
 def _bin_label(value: Any) -> str:
@@ -104,7 +170,7 @@ def points_table(pipeline: Pipeline) -> pd.DataFrame:
     última linha de cada variável é a de ausentes, que também recebe categorias nunca vistas.
     A faixa "Special" do `optbinning` fica de fora: o projeto não declara códigos especiais.
     """
-    detailed = pipeline.named_steps["model"].table(style="detailed")
+    detailed = _fitted_card(pipeline).table(style="detailed")
     detailed = detailed[detailed["Bin"].map(lambda value: not _is_special(value))]
     return pd.DataFrame(
         {
@@ -124,7 +190,7 @@ def _is_special(value: Any) -> bool:
 
 def iv_table(pipeline: Pipeline) -> pd.DataFrame:
     """IV de todas as variáveis candidatas, do maior para o menor, e se cada uma entrou."""
-    summary = pipeline.named_steps["model"].binning_process_.summary()
+    summary = _fitted_card(pipeline).binning_process_.summary()
     table = pd.DataFrame(
         {
             "variable": summary["name"].astype(str),
@@ -160,3 +226,4 @@ SPEC = ModelSpec(
     fit_params=no_fit_params,
     warnings=fit_warnings,
 )
+FREE_SPEC = replace(SPEC, name="scorecard_livre", build=build_free)

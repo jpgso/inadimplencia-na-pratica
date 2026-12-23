@@ -16,7 +16,7 @@ import shap
 from scipy.stats import spearmanr
 
 from credit_risk import REPORTS_DIR, benchmark, cards_model, features, hypotheses
-from credit_risk.models import scorecard
+from credit_risk.models import FREE_SCORECARD, scorecard
 
 FINAL_MODEL = "xgboost"  # o candidato escolhido para o painel, sem pesos de classe
 TOP = 10
@@ -115,24 +115,30 @@ def client_reasons(values: pd.Series, row: pd.Series, k: int = 5) -> list[dict]:
 def run(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     train = benchmark.training_rows(frame)
     X, y = train[FINAL_COLUMNS], train[features.TARGET]
-    scores, _ = benchmark.cross_scores(
-        {"final": (final_scorer, X), "scorecard": (benchmark.tuned_scorer("scorecard"), X)}, y
+    scores, chosen = benchmark.cross_scores(
+        {
+            "final": (final_scorer, X),
+            "scorecard": (benchmark.tuned_scorer("scorecard"), X),
+            FREE_SCORECARD: (benchmark.tuned_scorer(FREE_SCORECARD), X),
+        },
+        y,
     )
     boot = benchmark.bootstrap_auc(scores, y)
-    diff = benchmark.difference(boot, "final", "scorecard")
+    # O Scorecard mudou depois dos resultados: vale a menor das vantagens (ADR-0006).
+    diffs = {n: benchmark.difference(boot, "final", n) for n in ("scorecard", FREE_SCORECARD)}
+    diff = min(diffs.values(), key=lambda d: d.lower)
     explained = explain_folds(X, y)
     ranking = importance(explained["values"])
-    # A tabela publicada é o Scorecard mais flexível dos dois candidatos, ajustado no treino todo.
-    points = scorecard.points_table(
-        benchmark.fit_spec("scorecard", scorecard.SPEC.search_space[-1], X, y)
-    )
+    # A tabela publicada usa a configuração mais escolhida, ajustada no treino todo.
+    params = max(scorecard.SPEC.search_space, key=chosen["scorecard"].count)
+    points = scorecard.points_table(benchmark.fit_spec("scorecard", params, X, y))
     result = {
         "metrics": {name: benchmark.mean_metrics(scores[name], y) for name in scores},
         "h3": {
             "verdict": hypotheses.h3(
                 diff, explained["additivity_error"], explained["stability"]["mean_overlap"]
             ),
-            "difference": benchmark.rounded(diff),
+            "differences": {n: benchmark.rounded(d) for n, d in diffs.items()},
             "additivity_error": float(f"{explained['additivity_error']:.2g}"),
             "stability": explained["stability"],
         },
