@@ -1,0 +1,249 @@
+{
+  "source": "https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients",
+  "train_clients": 23972,
+  "test_clients": 5993,
+  "tasks": {
+    "default": {
+      "chosen": "xgboost",
+      "metrics": {
+        "auc": 0.777,
+        "ks": 0.42,
+        "gini": 0.554,
+        "pr_auc": 0.5607,
+        "brier": 0.1354,
+        "accuracy": 0.8193
+      },
+      "intervals": {
+        "auc": [
+          0.7616,
+          0.7919
+        ],
+        "ks": [
+          0.3956,
+          0.4514
+        ],
+        "gini": [
+          0.5233,
+          0.5839
+        ]
+      },
+      "positive_rate": 0.2213,
+      "flagged_clients": 1189,
+      "flagged_share": 0.1984,
+      "precision": 0.5593,
+      "recall": 0.5015,
+      "calibration": [
+        {
+          "bin": 1,
+          "clients": 600,
+          "predicted": 0.046,
+          "observed": 0.035
+        },
+        {
+          "bin": 2,
+          "clients": 599,
+          "predicted": 0.0642,
+          "observed": 0.0868
+        },
+        {
+          "bin": 3,
+          "clients": 599,
+          "predicted": 0.0821,
+          "observed": 0.0835
+        },
+        {
+          "bin": 4,
+          "clients": 599,
+          "predicted": 0.1026,
+          "observed": 0.1119
+        },
+        {
+          "bin": 5,
+          "clients": 600,
+          "predicted": 0.1281,
+          "observed": 0.1467
+        },
+        {
+          "bin": 6,
+          "clients": 599,
+          "predicted": 0.1593,
+          "observed": 0.1803
+        },
+        {
+          "bin": 7,
+          "clients": 599,
+          "predicted": 0.2046,
+          "observed": 0.192
+        },
+        {
+          "bin": 8,
+          "clients": 599,
+          "predicted": 0.2782,
+          "observed": 0.2621
+        },
+        {
+          "bin": 9,
+          "clients": 599,
+          "predicted": 0.4294,
+          "observed": 0.4124
+        },
+        {
+          "bin": 10,
+          "clients": 600,
+          "predicted": 0.7122,
+          "observed": 0.7017
+        }
+      ],
+      "audit": {
+        "gender": [
+          {
+            "group": "Homens",
+            "clients": 2332,
+            "default_rate": 0.244,
+            "flagged_rate": 0.2183,
+            "flagged_among_good": 0.1282
+          },
+          {
+            "group": "Mulheres",
+            "clients": 3661,
+            "default_rate": 0.2068,
+            "flagged_rate": 0.1857,
+            "flagged_among_good": 0.1026
+          }
+        ],
+        "age": [
+          {
+            "group": "30 a 39",
+            "clients": 2208,
+            "default_rate": 0.2083,
+            "flagged_rate": 0.173,
+            "flagged_among_good": 0.0967
+          },
+          {
+            "group": "40 a 49",
+            "clients": 1298,
+            "default_rate": 0.2334,
+            "flagged_rate": 0.1972,
+            "flagged_among_good": 0.1015
+          },
+          {
+            "group": "50 ou mais",
+            "clients": 560,
+            "default_rate": 0.2589,
+            "flagged_rate": 0.225,
+            "flagged_among_good": 0.1108
+          },
+          {
+            "group": "Até 29",
+            "clients": 1927,
+            "default_rate": 0.2169,
+            "flagged_rate": 0.2206,
+            "flagged_among_good": 0.1378
+          }
+        ]
+      }
+    },
+    "debt": {
+      "chosen": "xgboost",
+      "metrics": {
+        "auc": 0.9347,
+        "ks": 0.7128,
+        "gini": 0.8693,
+        "pr_auc": 0.8497,
+        "brier": 0.0866,
+        "accuracy": 0.8767
+      },
+      "intervals": {
+        "auc": [
+          0.9281,
+          0.9413
+        ],
+        "ks": [
+          0.696,
+          0.7334
+        ],
+        "gini": [
+          0.8562,
+          0.8825
+        ]
+      },
+      "positive_rate": 0.2628,
+      "flagged_clients": 1155,
+      "flagged_share": 0.1927,
+      "precision": 0.8519,
+      "recall": 0.6248,
+      "calibration": [
+        {
+          "bin": 1,
+          "clients": 600,
+          "predicted": 0.0037,
+          "observed": 0.0017
+        },
+        {
+          "bin": 2,
+          "clients": 599,
+          "predicted": 0.0073,
+          "observed": 0.005
+        },
+        {
+          "bin": 3,
+          "clients": 599,
+          "predicted": 0.0131,
+          "observed": 0.015
+        },
+        {
+          "bin": 4,
+          "clients": 599,
+          "predicted": 0.0257,
+          "observed": 0.015
+        },
+        {
+          "bin": 5,
+          "clients": 600,
+          "predicted": 0.0562,
+          "observed": 0.06
+        },
+        {
+          "bin": 6,
+          "clients": 599,
+          "predicted": 0.1286,
+          "observed": 0.1202
+        },
+        {
+          "bin": 7,
+          "clients": 599,
+          "predicted": 0.2504,
+          "observed": 0.2721
+        },
+        {
+          "bin": 8,
+          "clients": 599,
+          "predicted": 0.436,
+          "observed": 0.4474
+        },
+        {
+          "bin": 9,
+          "clients": 599,
+          "predicted": 0.7269,
+          "observed": 0.7362
+        },
+        {
+          "bin": 10,
+          "clients": 600,
+          "predicted": 0.9492,
+          "observed": 0.955
+        }
+      ],
+      "baseline_auc": 0.8931,
+      "new_cases": {
+        "clients": 4944,
+        "positive_rate": 0.142,
+        "auc": 0.8906,
+        "baseline_auc": 0.8045,
+        "flagged_clients": 255,
+        "precision": 0.6706,
+        "recall": 0.2436
+      }
+    }
+  }
+}

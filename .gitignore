@@ -1,0 +1,11 @@
+# Dados baixados e camadas geradas: `just dados` refaz tudo
+data/
+.env
+
+# Ambiente e caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
