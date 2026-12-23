@@ -22,16 +22,11 @@
 <script type="module" src="js/index.js"></script>
 </head>
 <body>
-<a class="skip" href="#fila">Ir para o conteúdo</a>
+<a class="skip" href="#projeto">Ir para o conteúdo</a>
 
 <header class="top">
   <a class="brand" href="./" aria-current="page">Inadimplência na prática</a>
   <nav aria-label="Principal">
-    <a class="wide" href="#jogo">Jogo</a>
-    <a class="wide" href="#hipoteses">Hipóteses</a>
-    <a class="wide" href="#simulador">Simulador</a>
-    <a class="wide" href="#perdas">Perdas</a>
-    <a class="wide" href="#vies">Viés</a>
     <a href="brasil.html">Famílias no Brasil</a>
     <a href="https://github.com/jpgso/inadimplencia-na-pratica">Código</a>
   </nav>
@@ -39,10 +34,53 @@
 
 <main>
 
+<section class="about" id="projeto" aria-labelledby="projeto-titulo">
+  <h1 id="projeto-titulo">Quem o banco deveria procurar primeiro?</h1>
+  <dl>
+    <div>
+      <dt>O que é o projeto</dt>
+      <dd><p>Um estudo de risco de crédito com dados abertos. Ele testa três hipóteses do meu TCC no histórico real de <span data-ref="modelo_final.clients" data-as="int">23.972</span> clientes de cartão de um banco de Taiwan, em 2005.</p></dd>
+    </div>
+    <div>
+      <dt>Para que serve</dt>
+      <dd><p>Mostrar quem tem mais chance de não pagar a próxima fatura, a tempo de o banco agir, e medir se machine learning compensa diante de contas que dá para fazer à mão. Não serve para <a href="#instrucoes">decidir o crédito de ninguém</a>.</p></dd>
+    </div>
+    <div>
+      <dt>Como os modelos são analisados</dt>
+      <dd>
+        <ol>
+          <li>Cinco tipos de modelo competem, de uma ficha de pontos a uma rede neural.</li>
+          <li>Cada um aprende com quatro de cada cinco clientes e faz a previsão para o que ficou de fora, em rodízio.</li>
+          <li>A nota é a AUC: em 100 pares, com um cliente que pagou e outro que não pagou, quantos o modelo acerta.</li>
+          <li><a href="https://github.com/jpgso/inadimplencia-na-pratica/blob/main/docs/adr/0003-regras-das-hipoteses.md">Regras escritas antes</a> dessa comparação dizem se cada hipótese se confirma.</li>
+          <li>O escolhido, um XGBoost, ainda é medido pelo dinheiro que alcança, pela coerência da explicação e pelos erros em cada grupo de clientes.</li>
+        </ol>
+      </dd>
+    </div>
+    <div>
+      <dt>O que o painel mostra</dt>
+      <dd>
+        <nav aria-label="Partes do painel">
+          <ul>
+            <li><a href="#fila">Fila de cobrança</a> os clientes em quatro ordens</li>
+            <li><a href="#jogo">Jogo</a> você contra o modelo</li>
+            <li><a href="#hipoteses">Hipóteses</a> a resposta dos dados</li>
+            <li><a href="#simulador">Simulador</a> a chance de um cliente inventado</li>
+            <li><a href="#lista">Lista</a> os primeiros da fila e o desfecho</li>
+            <li><a href="#perdas">Perdas</a> a conta da família e a do banco</li>
+            <li><a href="#vies">Viés</a> quem leva o alerta errado</li>
+            <li><a href="brasil.html">Famílias no Brasil</a> dívida e atraso, pelo Banco Central</li>
+          </ul>
+        </nav>
+      </dd>
+    </div>
+  </dl>
+</section>
+
 <section class="hero" id="fila" aria-labelledby="fila-titulo">
   <div class="hero-text">
-    <h1 id="fila-titulo">Em cada 100 clientes, <span data-ref="modelo_final.default_rate" data-as="in100">22</span> não pagaram a fatura seguinte</h1>
-    <p class="lead">Cada barra deste código reúne <span id="por-barra">200</span> clientes de um banco, e a faixa preta é a parte que não pagou. A quantidade de tinta é sempre a mesma. O modelo só muda a ordem da fila.</p>
+    <h2 id="fila-titulo">Em cada 100 clientes, <span data-ref="modelo_final.default_rate" data-as="in100">22</span> não pagaram a fatura seguinte</h2>
+    <p class="lead">Cada barra deste código reúne <span id="por-barra">200</span> clientes, e a faixa preta é a parte que não pagou. A quantidade de tinta é sempre a mesma. O modelo só muda a ordem da fila.</p>
     <noscript><p class="lead">Os desenhos e o simulador precisam de JavaScript. Os números também estão no <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">relatório</a>.</p></noscript>
   </div>
 
@@ -77,7 +115,7 @@
     <div><dt>Dinheiro alcançado</dt><dd id="l-dinheiro" data-ref="decisao.orders.chance.money" data-as="pct">55%</dd></div>
     <div><dt>Alertas errados</dt><dd id="l-errados" data-ref="decisao.orders.chance.good_payers" data-as="int">2.031</dd></div>
   </dl>
-  <p class="caption">Arraste a linha pontilhada para alertar mais ou menos gente. <span id="fila-legenda"></span> Os clientes são de um banco de Taiwan, em 2005, e a chance de cada um vem de um modelo treinado sem ele.</p>
+  <p class="caption">Arraste a linha pontilhada para alertar mais ou menos gente. <span id="fila-legenda"></span> A chance de cada cliente vem de um modelo treinado sem ele.</p>
 </section>
 
 <section class="slip" id="criterio" aria-labelledby="criterio-titulo">

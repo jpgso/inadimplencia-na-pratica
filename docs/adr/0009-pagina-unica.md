@@ -18,7 +18,9 @@ página servia 837 KB de bibliotecas de gráfico.
    resultado divergirem.
 4. O desenho usa a linguagem do boleto: duas tintas, código de barras e marca-texto. Preto é dívida ou quem não pagou, hachurado é pagamento e
    rosa é quem recebeu o alerta.
-5. A página do Brasil usa só séries do Banco Central. O método de previsão é escolhido com erros anteriores a 2023, avaliado depois disso
+5. A página abre com a ficha do projeto: o que é, para que serve, como os modelos são analisados e o que o painel mostra. O autor pediu
+   essa explicação depois de publicar. O menu das partes foi para dentro da ficha, para não repetir os mesmos links.
+6. A página do Brasil usa só séries do Banco Central. O método de previsão é escolhido com erros anteriores a 2023, avaliado depois disso
    contra repetir o último mês e só vira a previsão principal se errar pelo menos 5% menos.
 
 ## Consequências
