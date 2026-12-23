@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<title>Inadimplência na prática: quem o banco deveria procurar primeiro</title>
+<meta name="description" content="Três hipóteses de um TCC sobre risco de crédito, testadas com dados abertos. Reordene a fila de cobrança, dispute com o modelo e simule um cliente no navegador.">
+<link rel="canonical" href="https://jpgso.github.io/inadimplencia-na-pratica/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://jpgso.github.io/inadimplencia-na-pratica/">
+<meta property="og:title" content="Inadimplência na prática">
+<meta property="og:description" content="Em cada 100 clientes, 22 não pagaram a fatura seguinte. O modelo muda a ordem da fila.">
+<meta property="og:image" content="https://jpgso.github.io/inadimplencia-na-pratica/img/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a6844">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/formulario.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="preload" href="data/queue.json" as="fetch" crossorigin>
+<script type="module" src="js/index.js"></script>
+</head>
+<body>
+<a class="skip" href="#fila">Ir para o conteúdo</a>
+
+<header class="top">
+  <a class="brand" href="./" aria-current="page">Inadimplência na prática</a>
+  <nav aria-label="Principal">
+    <a class="wide" href="#jogo">Jogo</a>
+    <a class="wide" href="#hipoteses">Hipóteses</a>
+    <a class="wide" href="#simulador">Simulador</a>
+    <a class="wide" href="#perdas">Perdas</a>
+    <a class="wide" href="#vies">Viés</a>
+    <a href="brasil.html">Famílias no Brasil</a>
+    <a href="https://github.com/jpgso/inadimplencia-na-pratica">Código</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="fila" aria-labelledby="fila-titulo">
+  <div class="hero-text">
+    <h1 id="fila-titulo">Em cada 100 clientes, <span data-ref="modelo_final.default_rate" data-as="in100">22</span> não pagaram a fatura seguinte</h1>
+    <p class="lead">Cada barra deste código reúne <span id="por-barra">200</span> clientes de um banco, e a faixa preta é a parte que não pagou. A quantidade de tinta é sempre a mesma. O modelo só muda a ordem da fila.</p>
+    <noscript><p class="lead">Os desenhos e o simulador precisam de JavaScript. Os números também estão no <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">relatório</a>.</p></noscript>
+  </div>
+
+  <form class="controls" id="controles">
+    <fieldset>
+      <legend>Ordenar a fila por</legend>
+      <label><input type="radio" name="order" value="random"><span>Sorteio</span></label>
+      <label><input type="radio" name="order" value="rule"><span>Maior atraso</span></label>
+      <label><input type="radio" name="order" value="chance" checked><span>Chance do modelo</span></label>
+      <label><input type="radio" name="order" value="expected"><span>Chance × fatura</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>A tinta conta</legend>
+      <label><input type="radio" name="ink" value="defaulters" checked><span>Pessoas</span></label>
+      <label><input type="radio" name="ink" value="unpaid"><span>Dinheiro</span></label>
+    </fieldset>
+  </form>
+
+  <div class="barcode" id="codigo">
+    <div class="bars"></div>
+    <div class="scanner" hidden></div>
+    <input type="range" id="corte" min="0" max="120" value="24" aria-label="Alertar os primeiros da fila">
+  </div>
+  <div class="barcode-scale" aria-hidden="true">
+    <span>1º<span class="wide"> da fila</span></span><output id="corte-posicao">4.794º</output><span><span data-ref="modelo_final.clients" data-as="int">23.972</span>º</span>
+  </div>
+
+  <dl class="fields" id="leitura">
+    <div><dt>Clientes alertados</dt><dd id="l-alertas" data-ref="decisao.orders.chance.clients" data-as="int">4.794</dd></div>
+    <div><dt>Não pagaram, em cada 100 alertas</dt><dd id="l-precisao" data-ref="decisao.orders.chance.precision" data-as="in100">57</dd></div>
+    <div><dt>Inadimplentes alcançados</dt><dd id="l-pessoas" data-ref="decisao.orders.chance.recall" data-as="pct">52%</dd></div>
+    <div><dt>Dinheiro alcançado</dt><dd id="l-dinheiro" data-ref="decisao.orders.chance.money" data-as="pct">55%</dd></div>
+    <div><dt>Alertas errados</dt><dd id="l-errados" data-ref="decisao.orders.chance.good_payers" data-as="int">2.043</dd></div>
+  </dl>
+  <p class="caption">Arraste a linha pontilhada para alertar mais ou menos gente. <span id="fila-legenda"></span> Os clientes são de um banco de Taiwan, em 2005, e a chance de cada um vem de um modelo treinado sem ele.</p>
+</section>
+
+<section class="slip" id="criterio" aria-labelledby="criterio-titulo">
+  <div class="stub">
+    <h2 id="criterio-titulo">A fatura pesou mais que o modelo</h2>
+    <p>Alertando 20% da carteira, a chance do modelo alcança <b data-ref="decisao.orders.chance.money" data-as="pct">55%</b> do dinheiro que ficou sem pagar. A regra “maior atraso primeiro”, sem modelo nenhum, também alcança <b data-ref="decisao.orders.rule.money" data-as="pct">55%</b>.</p>
+    <p>Multiplicar a chance pela fatura leva a <b data-ref="decisao.orders.expected.money" data-as="pct">77%</b>. Uma tabela de quatro linhas, com a taxa média de cada atraso vezes a fatura, já chega a <b data-ref="decisao.orders.rule_expected.money" data-as="pct">75%</b>. Os <span data-ref="decisao.model_over_rule.diff" data-as="in100">3</span> pontos restantes são do XGBoost.</p>
+  </div>
+  <div class="sheet">
+    <table class="stripped" id="alcance">
+      <caption>O que os primeiros 20% da fila alcançam</caption>
+      <thead><tr><th scope="col">Ordem da fila</th><th scope="col">Inadimplentes</th><th scope="col">Dinheiro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sorteio</th><td data-ref="decisao.orders.random.recall" data-as="pct">20%</td><td data-ref="decisao.orders.random.money" data-as="pct">20%</td></tr>
+        <tr><th scope="row">Maior fatura</th><td data-ref="decisao.orders.bill.recall" data-as="pct">18%</td><td data-ref="decisao.orders.bill.money" data-as="pct">64%</td></tr>
+        <tr><th scope="row">Maior atraso em setembro</th><td data-ref="decisao.orders.rule.recall" data-as="pct">49%</td><td data-ref="decisao.orders.rule.money" data-as="pct">55%</td></tr>
+        <tr><th scope="row">Chance do modelo</th><td data-ref="decisao.orders.chance.recall" data-as="pct">52%</td><td data-ref="decisao.orders.chance.money" data-as="pct">55%</td></tr>
+        <tr><th scope="row">Taxa do atraso × fatura</th><td data-ref="decisao.orders.rule_expected.recall" data-as="pct">31%</td><td data-ref="decisao.orders.rule_expected.money" data-as="pct">75%</td></tr>
+        <tr><th scope="row">Chance do modelo × fatura</th><td data-ref="decisao.orders.expected.recall" data-as="pct">36%</td><td data-ref="decisao.orders.expected.money" data-as="pct">77%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Os números pontilhados abrem um comprovante: o valor sem arredondar, o arquivo e o código de onde saíram.</p>
+  </div>
+</section>
+
+<section class="slip" id="jogo" aria-labelledby="jogo-titulo">
+  <div class="stub">
+    <h2 id="jogo-titulo">Qual dos dois não pagou?</h2>
+    <p>São pares reais, sorteados: um cliente pagou a fatura de outubro e o outro não. Você vê o que o modelo viu.</p>
+    <p>Acertar pares é o que a AUC mede. A do modelo é <span data-ref="modelo_final.models.final.auc" data-as="dec3">0,787</span>: em 100 pares, ele acerta <span data-ref="modelo_final.models.final.auc" data-as="in100">79</span>. No cara ou coroa seriam 50.</p>
+    <dl class="fields score">
+      <div><dt>Você acertou</dt><dd id="placar-voce">0 de 0</dd></div>
+      <div><dt>O modelo acertou</dt><dd id="placar-modelo">0 de 0</dd></div>
+    </dl>
+  </div>
+  <div class="sheet">
+    <p class="key"><span><i></i>Fatura</span> <span><i class="hatched"></i>Quanto pagou no mês</span> <span><i class="dashed"></i>Limite do cartão</span></p>
+    <div class="game" id="par"></div>
+    <div class="turn"><p id="veredito" aria-live="polite"></p><button type="button" class="button" id="proximo-par" hidden>Próximo par</button></div>
+  </div>
+</section>
+
+<section class="slip-group" id="hipoteses" aria-labelledby="hipoteses-titulo">
+  <h2 id="hipoteses-titulo">Três hipóteses do TCC, com a resposta dos dados</h2>
+
+  <article class="slip" aria-labelledby="h1-titulo">
+    <div class="stub">
+      <h3 id="h1-titulo">Machine learning supera Scorecard e Regressão Logística</h3>
+      <p class="stamp">Confirmada</p>
+      <p>O XGBoost ganha dos dois, até da versão do Scorecard com 24 variáveis. A vantagem é pequena: dois pares em cada 100.</p>
+      <p>O TCC comparava acurácias: 70 a 72% nos métodos tradicionais, 80 a 85% em machine learning. Aqui essa distância não existe. O Scorecard acerta <span data-ref="benchmark.models.scorecard__completo.accuracy" data-as="pct1">81,9%</span> e o XGBoost, <span data-ref="benchmark.models.xgboost__completo.accuracy" data-as="pct1">82,1%</span>.</p>
+      <p>Cuidado com essa medida: a base é desbalanceada. A regra “dois meses de atraso em setembro” acerta <span data-ref="benchmark.simple_rule.accuracy_two_months_late" data-as="pct1">82,0%</span>, e dizer que todos pagam já acerta <span data-ref="benchmark.simple_rule.accuracy_nobody_defaults" data-as="pct1">77,9%</span>.</p>
+    </div>
+    <div class="sheet">
+      <p class="key"><span>Pares certos em 100<span class="interval">, com o intervalo de 95%</span></span> <span><i class="dot open"></i>Métodos tradicionais</span> <span><i class="dot"></i>Machine learning</span></p>
+      <div class="ruler" id="regua" aria-hidden="true"></div>
+      <details class="numbers">
+        <summary>Ver os números</summary>
+        <table id="modelos">
+          <caption>AUC na validação cruzada, com intervalo de 95%</caption>
+          <thead><tr><th scope="col">Modelo</th><th scope="col">AUC</th><th scope="col">De</th><th scope="col">Até</th></tr></thead>
+          <tbody>
+            <tr class="traditional"><th scope="row">Só o atraso de setembro</th><td data-ref="benchmark.simple_rule.auc" data-as="dec3">0,701</td><td></td><td></td></tr>
+            <tr class="traditional"><th scope="row">Scorecard, 5 perguntas</th><td data-ref="benchmark.models.scorecard__completo.auc" data-as="dec3">0,765</td><td data-ref="benchmark.models.scorecard__completo.auc_interval.0" data-as="dec3">0,757</td><td data-ref="benchmark.models.scorecard__completo.auc_interval.1" data-as="dec3">0,772</td></tr>
+            <tr class="traditional"><th scope="row">Regressão Logística</th><td data-ref="benchmark.models.logistic__completo.auc" data-as="dec3">0,765</td><td data-ref="benchmark.models.logistic__completo.auc_interval.0" data-as="dec3">0,757</td><td data-ref="benchmark.models.logistic__completo.auc_interval.1" data-as="dec3">0,773</td></tr>
+            <tr class="traditional"><th scope="row">Scorecard, 24 variáveis</th><td data-ref="benchmark.models.scorecard_livre__completo.auc" data-as="dec3">0,771</td><td data-ref="benchmark.models.scorecard_livre__completo.auc_interval.0" data-as="dec3">0,763</td><td data-ref="benchmark.models.scorecard_livre__completo.auc_interval.1" data-as="dec3">0,778</td></tr>
+            <tr><th scope="row">Rede neural</th><td data-ref="benchmark.models.mlp__completo.auc" data-as="dec3">0,779</td><td data-ref="benchmark.models.mlp__completo.auc_interval.0" data-as="dec3">0,771</td><td data-ref="benchmark.models.mlp__completo.auc_interval.1" data-as="dec3">0,786</td></tr>
+            <tr><th scope="row">Random Forest</th><td data-ref="benchmark.models.random_forest__completo.auc" data-as="dec3">0,787</td><td data-ref="benchmark.models.random_forest__completo.auc_interval.0" data-as="dec3">0,779</td><td data-ref="benchmark.models.random_forest__completo.auc_interval.1" data-as="dec3">0,793</td></tr>
+            <tr><th scope="row">XGBoost</th><td data-ref="benchmark.models.xgboost__completo.auc" data-as="dec3">0,787</td><td data-ref="benchmark.models.xgboost__completo.auc_interval.0" data-as="dec3">0,780</td><td data-ref="benchmark.models.xgboost__completo.auc_interval.1" data-as="dec3">0,794</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </article>
+
+  <article class="slip" aria-labelledby="h2-titulo">
+    <div class="stub">
+      <h3 id="h2-titulo">Variáveis de comportamento aumentam a precisão em até 15%</h3>
+      <p class="stamp">Ganho confirmado, 15% sem resposta</p>
+      <p>Só com o cadastro, o XGBoost acerta <span data-ref="benchmark.models.xgboost__cadastral.auc" data-as="in100">63</span> pares em 100. Com seis meses de pagamentos, <span data-ref="benchmark.models.xgboost__completo.auc" data-as="in100">79</span>.</p>
+      <p>O tamanho desse ganho não serve para julgar os 15%. O cadastro desta base não tem renda, emprego nem birô, e um banco teria.</p>
+    </div>
+    <div class="sheet twins">
+      <figure>
+        <figcaption>Fila feita só com limite, gênero, escolaridade, estado civil e idade. <b id="so-cadastro-texto"></b></figcaption>
+        <div class="bars" id="so-cadastro"></div>
+      </figure>
+      <figure>
+        <figcaption>Somando seis meses de atrasos, faturas e pagamentos. <b id="com-comportamento-texto"></b></figcaption>
+        <div class="bars" id="com-comportamento"></div>
+      </figure>
+    </div>
+  </article>
+
+  <article class="slip" aria-labelledby="h3-titulo">
+    <div class="stub">
+      <h3 id="h3-titulo">Modelos complexos com explicação equilibram precisão e transparência</h3>
+      <p class="stamp">Confirmada, depois de uma correção</p>
+      <p>A explicação era exata: as parcelas somam a chance do modelo. O modelo é que estava errado. Ele baixava a chance de <span data-ref="modelo_final.models.free.contradictions.agosto" data-as="pct">50%</span> dos clientes já atrasados em agosto se o atraso piorasse mais um mês.</p>
+      <p>Agora o treino proíbe essa queda. Isso custou <span data-ref="modelo_final.cost_of_coherence.diff" data-as="loss4">0,0006</span> de AUC.</p>
+    </div>
+    <div class="sheet">
+      <table class="stripped" id="contradicoes">
+        <caption>Clientes atrasados cuja chance cairia se o atraso daquele mês piorasse</caption>
+        <thead><tr><th scope="col">Mês</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">abril</th><td data-ref="modelo_final.models.free.contradictions.abril" data-as="pct">3%</td><td data-ref="modelo_final.models.final.contradictions.abril" data-as="pct">0%</td></tr>
+          <tr><th scope="row">maio</th><td data-ref="modelo_final.models.free.contradictions.maio" data-as="pct">16%</td><td data-ref="modelo_final.models.final.contradictions.maio" data-as="pct">0%</td></tr>
+          <tr><th scope="row">junho</th><td data-ref="modelo_final.models.free.contradictions.junho" data-as="pct">42%</td><td data-ref="modelo_final.models.final.contradictions.junho" data-as="pct">0%</td></tr>
+          <tr><th scope="row">julho</th><td data-ref="modelo_final.models.free.contradictions.julho" data-as="pct">39%</td><td data-ref="modelo_final.models.final.contradictions.julho" data-as="pct">0%</td></tr>
+          <tr><th scope="row">agosto</th><td data-ref="modelo_final.models.free.contradictions.agosto" data-as="pct">50%</td><td data-ref="modelo_final.models.final.contradictions.agosto" data-as="pct">0%</td></tr>
+          <tr><th scope="row">setembro</th><td data-ref="modelo_final.models.free.contradictions.setembro" data-as="pct">4%</td><td data-ref="modelo_final.models.final.contradictions.setembro" data-as="pct">0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="slip-group" id="simulador" aria-labelledby="simulador-titulo">
+  <h2 id="simulador-titulo">Preencha o carnê de um cliente</h2>
+  <p class="intro">As 250 árvores do modelo rodam no seu navegador, e nada do que você preenche sai dele. Arraste as barras para mudar cada mês.</p>
+  <div class="presets" role="group" aria-label="Clientes prontos">
+    <button type="button" data-preset="full">Paga tudo em dia</button>
+    <button type="button" data-preset="revolving">Usa quase todo o limite</button>
+    <button type="button" data-preset="slipping" aria-pressed="true">Começou a atrasar</button>
+    <button type="button" data-preset="late">Atrasado há seis meses</button>
+  </div>
+  <form id="carne" class="booklet" aria-labelledby="simulador-titulo"></form>
+  <div class="answers">
+    <section aria-labelledby="extrato-titulo">
+      <h3 id="extrato-titulo">Extrato do modelo</h3>
+      <p>Cada linha é o quanto um assunto muda a chance deste cliente.</p>
+      <table id="extrato" class="printout">
+        <thead><tr><th scope="col">Lançamento</th><td></td><th scope="col">Mudança, em p.p.</th><th scope="col">Chance</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><th scope="row" colspan="3">Chance de não pagar</th><td><output id="extrato-total" form="carne"></output></td></tr></tfoot>
+      </table>
+      <p><b id="extrato-alerta"></b> <span id="extrato-nota"></span></p>
+    </section>
+    <section aria-labelledby="ficha-titulo">
+      <h3 id="ficha-titulo">Ficha de pontos</h3>
+      <p>O Scorecard é este formulário: dá para somar à mão. Mais pontos, menos risco.</p>
+      <table id="ficha" class="card">
+        <tbody></tbody>
+        <tfoot><tr><th scope="row" colspan="2">Total de pontos</th><td><output id="ficha-total" form="carne"></output></td></tr></tfoot>
+      </table>
+      <p id="ficha-nota"></p>
+    </section>
+  </div>
+</section>
+
+<section class="slip-group" id="lista" aria-labelledby="lista-titulo">
+  <h2 id="lista-titulo">Os primeiros da fila, e o que aconteceu com eles</h2>
+  <p class="intro">É a lista que uma equipe de cobrança teria no fim de setembro de 2005. A última coluna só foi conhecida um mês depois.</p>
+  <form class="controls" id="lista-ordem">
+    <fieldset>
+      <legend>Ordenar por</legend>
+      <label><input type="radio" name="list-order" value="expected" checked><span>Chance × fatura</span></label>
+      <label><input type="radio" name="list-order" value="chance"><span>Chance do modelo</span></label>
+    </fieldset>
+  </form>
+  <div class="scroll" tabindex="0" role="region" aria-label="Tabela de clientes">
+    <table class="printout" id="lista-tabela">
+      <thead><tr>
+        <th scope="col">Lugar</th><th scope="col">Limite</th><th scope="col">Fatura</th><th scope="col">Meses com atraso</th>
+        <th scope="col">Chance de não pagar</th><th scope="col">Chance de estar endividado em dezembro</th><th scope="col">O que mais pesou</th><th scope="col">O que houve em outubro</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="caption"><span class="narrow">Arraste a lista para o lado para ver as outras colunas.</span> “Endividado” é usar 80% ou mais do limite. Valores em novos dólares de Taiwan (NT$).</p>
+  <button type="button" class="button" id="lista-mais">Mostrar mais 10</button>
+</section>
+
+<section class="slip-group" id="perdas" aria-labelledby="perdas-titulo">
+  <h2 id="perdas-titulo">A conta do calote, para a família e para o banco</h2>
+  <p class="intro">A base não traz juros nem recuperação. Estes quatro números são premissas suas; a chance e as faturas são dos dados.</p>
+  <form class="premises" id="premissas" aria-labelledby="perdas-titulo"></form>
+  <div class="copies">
+    <div class="copy">
+      <h3>Via da família</h3>
+      <p>Média de quem não pagou</p>
+      <dl class="fields" id="via-familia"></dl>
+    </div>
+    <div class="copy">
+      <h3>Via do banco</h3>
+      <p>Carteira inteira, <span data-ref="modelo_final.clients" data-as="int">23.972</span> clientes</p>
+      <dl class="fields" id="via-banco"></dl>
+    </div>
+  </div>
+  <p class="caption" id="perdas-conferencia"></p>
+</section>
+
+<section class="slip" id="vies" aria-labelledby="vies-titulo">
+  <div class="stub">
+    <h2 id="vies-titulo">Quem leva o alerta errado</h2>
+    <p>O modelo não recebe gênero, idade, escolaridade nem estado civil. Mesmo assim, entre quem pagou, o alerta erra mais com homens, jovens e pessoas de 50 anos ou mais.</p>
+    <p>Incluir os quatro dados mudaria a AUC em <span data-ref="vies.scenarios.com_todos.auc_minus_final.diff" data-as="signed4">+0,0008</span>, uma diferença que pode ser zero (de <span data-ref="vies.scenarios.com_todos.auc_minus_final.lower" data-as="signed4">−0,0004</span> a <span data-ref="vies.scenarios.com_todos.auc_minus_final.upper" data-as="signed4">+0,0019</span>). Não há ganho que justifique usá-los.</p>
+    <p>A chance prevista fica perto do que aconteceu em todos os grupos. Como a inadimplência deles é diferente, <a href="https://arxiv.org/abs/1703.00056">não dá para igualar também os erros</a>. Escolher qual dos dois igualar é decisão de gente, e a <a href="https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709compilado.htm">LGPD</a>, no artigo 20, garante ao cliente o direito de pedir revisão.</p>
+  </div>
+  <div class="sheet">
+    <table class="stripped" id="grupos">
+      <caption>Alerta errado: de cada 100 clientes que pagaram, quantos seriam alertados</caption>
+      <thead><tr><th scope="col">Grupo</th><th scope="col">Alerta errado</th><th scope="col">Chance prevista</th><th scope="col">Não pagaram</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Homens</th><td data-ref="vies.scenarios.final.gender.groups.Homens.alert_among_good" data-as="in100">12</td><td data-ref="vies.mean_chance.gender.Homens" data-as="pct1">23,4%</td><td data-ref="vies.scenarios.final.gender.groups.Homens.default_rate" data-as="pct1">24,1%</td></tr>
+        <tr><th scope="row">Mulheres</th><td data-ref="vies.scenarios.final.gender.groups.Mulheres.alert_among_good" data-as="in100">10</td><td data-ref="vies.mean_chance.gender.Mulheres" data-as="pct1">21,3%</td><td data-ref="vies.scenarios.final.gender.groups.Mulheres.default_rate" data-as="pct1">20,8%</td></tr>
+        <tr><th scope="row">Até 29 anos</th><td data-ref="vies.scenarios.final.age.groups.Até 29.alert_among_good" data-as="in100">12</td><td data-ref="vies.mean_chance.age.Até 29" data-as="pct1">23,7%</td><td data-ref="vies.scenarios.final.age.groups.Até 29.default_rate" data-as="pct1">23,2%</td></tr>
+        <tr><th scope="row">30 a 39 anos</th><td data-ref="vies.scenarios.final.age.groups.30 a 39.alert_among_good" data-as="in100">10</td><td data-ref="vies.mean_chance.age.30 a 39" data-as="pct1">20,4%</td><td data-ref="vies.scenarios.final.age.groups.30 a 39.default_rate" data-as="pct1">20,1%</td></tr>
+        <tr><th scope="row">40 a 49 anos</th><td data-ref="vies.scenarios.final.age.groups.40 a 49.alert_among_good" data-as="in100">10</td><td data-ref="vies.mean_chance.age.40 a 49" data-as="pct1">21,7%</td><td data-ref="vies.scenarios.final.age.groups.40 a 49.default_rate" data-as="pct1">22,8%</td></tr>
+        <tr><th scope="row">50 anos ou mais</th><td data-ref="vies.scenarios.final.age.groups.50 ou mais.alert_among_good" data-as="in100">14</td><td data-ref="vies.mean_chance.age.50 ou mais" data-as="pct1">24,4%</td><td data-ref="vies.scenarios.final.age.groups.50 ou mais.default_rate" data-as="pct1">25,1%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slip instructions" id="instrucoes" aria-labelledby="instrucoes-titulo">
+  <div class="stub">
+    <h2 id="instrucoes-titulo">Instruções</h2>
+    <p>Leia antes de usar qualquer número desta página.</p>
+  </div>
+  <div class="sheet">
+    <ul>
+      <li>Nada aqui vale para o Brasil. Os clientes são de um banco de Taiwan, de abril a outubro de 2005. A <a href="brasil.html">página do Brasil</a> usa só séries do Banco Central.</li>
+      <li>Não serve para decidir crédito. A base não tem renda, bens nem histórico em outros bancos, e todos já eram clientes.</li>
+      <li>O simulador mostra associação. Ele não diz o que aconteceria com alguém que mudasse de comportamento.</li>
+      <li>Os números vêm de validação cruzada com 80% dos clientes. Os outros 20% foram abertos uma única vez, para a versão anterior do modelo, que teve AUC de <span data-ref="teste_unico.tasks.default.metrics.auc" data-as="dec3">0,777</span>.</li>
+      <li>O alvo é um mês só, outubro. Nenhum modelo foi testado em outra época, o que um banco exigiria.</li>
+      <li>“Não pagou” é a fatura de outubro. Parte dessas pessoas pode ter pago depois.</li>
+    </ul>
+    <p>O caminho de cada número está no repositório: <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">resultados</a>, <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/src/credit_risk">código</a> e <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/docs/adr">decisões</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>João Pedro Garcia. Código com licença MIT. O código de barras é um gráfico: não pode ser lido nem pago.</p>
+  <p>Dados: Yeh, I. (2009), <a href="https://doi.org/10.24432/C55S3H">Default of Credit Card Clients</a>, UCI Machine Learning Repository, <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, com adaptações.</p>
+</footer>
+
+<p id="aviso" class="notice" role="status"></p>
+<div id="comprovante" class="receipt" role="dialog" aria-label="Comprovante" popover></div>
+
+</body>
+</html>
