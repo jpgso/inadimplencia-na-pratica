@@ -13,6 +13,18 @@ def test_stability_counts_common_features():
     assert result["mean_rank_correlation"] == pytest.approx(0.8)
 
 
+def test_inverted_variables_are_reported():
+    points = pd.DataFrame(
+        {
+            "variable": ["a", "a", "a", "b", "b"],
+            "bin": ["1", "2", "Ausente", "1", "2"],
+            "woe": [-1.0, 1.0, 0.0, -1.0, 1.0],
+            "points": [30, 10, 20, 5, 25],
+        }
+    )
+    assert explain.inverted_variables(points) == ["a"]
+
+
 def test_shap_is_exact_for_the_final_model():
     from credit_risk import cards_model
 

@@ -11,7 +11,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 from credit_risk import FIGURES_DIR, REPORTS_DIR, benchmark, features
 from credit_risk.fairness import RELEVANT, SCENARIO_LABELS
@@ -102,6 +102,7 @@ def auc_by_set(data: dict) -> plt.Figure:
         "O histórico de pagamento pesa mais que a escolha do modelo",
         "AUC na validação cruzada, com intervalo de 95% (0,5 equivale a sorteio)",
     )
+    ax.xaxis.set_major_locator(MultipleLocator(0.05))
     ax.xaxis.set_major_formatter(decimal(2))
     ax.legend(
         loc="upper center", bbox_to_anchor=(0.45, -0.17), ncols=3, frameon=False, labelcolor=INK
@@ -120,6 +121,7 @@ def importance(data: dict) -> plt.Figure:
         "O que mais pesa nas previsões do modelo final",
         "Parte do efeito médio de todas as variáveis (SHAP)",
     )
+    ax.xaxis.set_major_locator(MultipleLocator(0.05))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: percent(v)))
     return fig
 
@@ -146,7 +148,7 @@ def bias(data: dict) -> plt.Figure:
         ax.axvline(RELEVANT, color=REFERENCE, linewidth=1, linestyle="--")
         _axes(ax, title, "Diferença de chances iguais, em pontos percentuais")
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:.0f}"))
-        ax.set_xlim(left=0)
+    axes[0].set_xlim(0, 0.16)
     axes[0].set_yticks(range(len(names)), [SCENARIO_LABELS[n] for n in names])
     axes[0].set_ylim(-0.5, len(names) - 0.4)
     return fig

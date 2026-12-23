@@ -70,6 +70,20 @@ def pick_clients(score: pd.Series) -> dict[str, int]:
     }
 
 
+def inverted_variables(points: pd.DataFrame) -> list[str]:
+    """Variáveis em que faixas mais seguras valem menos pontos: a tabela contradiz os dados.
+
+    Acontece quando variáveis parecidas entram juntas e os coeficientes se compensam. Medida
+    acrescentada depois dos resultados; não entra na regra de H3.
+    """
+    known = points[points["bin"] != "Ausente"]
+    return [
+        str(name)
+        for name, part in known.groupby("variable")
+        if len(part) > 1 and np.corrcoef(part["woe"], part["points"])[0, 1] < 0
+    ]
+
+
 def explain_folds(X: pd.DataFrame, y: pd.Series) -> dict:
     """Explica cada cliente com o modelo da parte em que ele ficou de fora (1ª repetição)."""
     values, scores, rankings, errors = [], [], [], []
@@ -121,6 +135,10 @@ def run(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataF
             "difference": benchmark.rounded(diff),
             "additivity_error": float(f"{explained['additivity_error']:.2g}"),
             "stability": explained["stability"],
+        },
+        "scorecard_table": {
+            "variables": int(points["variable"].nunique()),
+            "inverted": inverted_variables(points),
         },
         "importance": {
             c: {"mean_abs": round(float(v), 4), "share": round(float(v / ranking.sum()), 4)}

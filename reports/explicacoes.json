@@ -31,6 +31,17 @@
       "mean_rank_correlation": 0.9521
     }
   },
+  "scorecard_table": {
+    "variables": 24,
+    "inverted": [
+      "late_months",
+      "paid_to_owed",
+      "usage_0",
+      "usage_2",
+      "usage_4",
+      "usage_5"
+    ]
+  },
   "importance": {
     "status_0": {
       "mean_abs": 0.3514,
