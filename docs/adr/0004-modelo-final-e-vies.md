@@ -31,6 +31,6 @@ informação.
 
 ## LGPD
 
-O art. 20 da [Lei 13.709/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) dá ao titular o
+O art. 20 da [Lei 13.709/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709compilado.htm) dá ao titular o
 direito de pedir revisão de decisões automatizadas, inclusive as de crédito, e informações sobre os critérios usados. É o
 motivo prático para explicar cada decisão. A base é estrangeira e anônima, então a lei entra só como contexto.

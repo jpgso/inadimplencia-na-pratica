@@ -1,0 +1,107 @@
+{
+  "quality": {
+    "raw_rows": 30000,
+    "clients": 29965,
+    "duplicates": 35,
+    "missing_values": 0,
+    "undocumented_education": 345,
+    "undocumented_marriage": 54,
+    "undocumented_status_share": 0.6684,
+    "one_month_late": {
+      "setembro": 3667,
+      "agosto": 28,
+      "julho": 4,
+      "junho": 2,
+      "maio": 0,
+      "abril": 0
+    }
+  },
+  "training_clients": 23972,
+  "default_rate": 0.2213,
+  "by_late_months": [
+    {
+      "group": "0",
+      "clients": 15934,
+      "default_rate": 0.1161
+    },
+    {
+      "group": "1",
+      "clients": 3520,
+      "default_rate": 0.3
+    },
+    {
+      "group": "2",
+      "clients": 1526,
+      "default_rate": 0.3945
+    },
+    {
+      "group": "3",
+      "clients": 924,
+      "default_rate": 0.5173
+    },
+    {
+      "group": "4",
+      "clients": 775,
+      "default_rate": 0.5806
+    },
+    {
+      "group": "5",
+      "clients": 233,
+      "default_rate": 0.5494
+    },
+    {
+      "group": "6",
+      "clients": 1060,
+      "default_rate": 0.6981
+    }
+  ],
+  "by_usage": [
+    {
+      "group": "Sem dívida",
+      "clients": 2057,
+      "default_rate": 0.2494
+    },
+    {
+      "group": "Até 30%",
+      "clients": 9704,
+      "default_rate": 0.1707
+    },
+    {
+      "group": "30% a 80%",
+      "clients": 5806,
+      "default_rate": 0.2485
+    },
+    {
+      "group": "Mais de 80%",
+      "clients": 6405,
+      "default_rate": 0.2642
+    }
+  ],
+  "single_auc": {
+    "late_months": 0.7279,
+    "worst_status": 0.7092,
+    "status_0": 0.6903,
+    "status_1": 0.6383,
+    "status_2": 0.6225,
+    "credit_limit": 0.6191,
+    "status_3": 0.6084,
+    "status_4": 0.5978,
+    "status_5": 0.5886,
+    "paid_to_owed": 0.574,
+    "usage_3": 0.5643,
+    "usage_5": 0.5641,
+    "usage_4": 0.5628,
+    "usage_mean": 0.5617,
+    "usage_2": 0.5593,
+    "usage_1": 0.5567,
+    "usage_change": 0.5559,
+    "usage_0": 0.5485,
+    "paid_share_0": 0.5427,
+    "paid_share_1": 0.5325,
+    "paid_share_2": 0.5322,
+    "paid_share_5": 0.5274,
+    "paid_share_3": 0.5268,
+    "paid_share_4": 0.5221,
+    "age": 0.5002
+  }
+}

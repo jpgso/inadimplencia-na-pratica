@@ -27,9 +27,32 @@ lint:
 dados:
     uv run python -m credit_risk.pipeline
 
+# Confere a qualidade da base e mede cada variável sozinha
+exploracao:
+    uv run python -m credit_risk.explore
+
 # Compara os cinco modelos e responde H1 e H2
 benchmark:
     uv run python -m credit_risk.benchmark
+
+# Explica o modelo final e responde H3
+explicacoes:
+    uv run python -m credit_risk.explain
+
+# Mede as diferenças por gênero e idade
+vies:
+    uv run python -m credit_risk.fairness
+
+# Refaz as figuras dos relatórios
+figuras:
+    uv run python -m credit_risk.figures
+
+# Grava o modelo que o simulador usa
+simulador:
+    uv run python -m credit_risk.simulator
+
+# Refaz dados, resultados das hipóteses e figuras (não reabre o teste do painel)
+tudo: dados exploracao benchmark explicacoes vies simulador figuras
 
 # Atualiza as séries do Banco Central e a previsão de 12 meses
 bcb:
