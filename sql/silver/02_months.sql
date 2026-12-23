@@ -12,7 +12,6 @@ WITH long AS (
 SELECT
     long.client_id::INTEGER AS client_id,
     long.months_ago::INTEGER AS months_ago,
-    (DATE '2005-09-01' - to_months(long.months_ago::INTEGER))::DATE AS reference_month,
     long.status::INTEGER AS status,  -- -2 sem uso, -1 pago integral, 0 crédito rotativo, 1 a 8 meses de atraso
     long.bill::DOUBLE AS bill,
     long.paid::DOUBLE AS paid

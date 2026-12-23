@@ -1,48 +1,76 @@
-"""Scorecard: pontos no sentido dos dados e tabela que uma pessoa refaz à mão (ADR-0006)."""
+"""A ficha de pontos: faixas, sentido dos pontos e a soma feita à mão."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from credit_risk import explain
-from credit_risk.models import get_model_spec, scorecard
-from credit_risk.preprocessing import column_kinds
+from credit_risk import features
+from credit_risk.scorecard import Bins, Scorecard, chance, merge
 
 
-@pytest.fixture(scope="module")
-def twins():
-    """`b` é quase cópia de `a` com ruído: sozinha ajuda, junto de `a` tem o sinal trocado."""
+@pytest.fixture
+def card(gold):
+    X, y = gold[list(features.FEATURE_SETS["completo"])], gold[features.TARGET]
+    return Scorecard(5).fit(X, y), X, y
+
+
+def test_neighbour_bands_merge_until_the_risk_only_rises():
+    good, bad = np.array([90, 70, 80, 40]), np.array([10, 30, 20, 60])
+    assert merge(good, bad, rising=True) == [[0], [1, 2], [3]]  # 30% e 20% viram 25%
+
+
+def test_a_band_with_few_clients_joins_the_neighbour_of_similar_risk():
+    good, bad = np.array([900, 9, 700]), np.array([100, 2, 300])  # 10%, 18% e 30%
+    assert merge(good, bad, rising=True) == [[0, 1], [2]]
+
+
+def test_bands_cover_every_value_and_unknown_categories_weigh_nothing(gold):
+    y = gold[features.TARGET].to_numpy()
+    late = Bins(gold["status_0"], y)
+    extremes = late.transform(pd.Series([-1e9, 1e9]))
+    assert extremes[0] == late.woe[0] and extremes[1] == late.woe[-1]
+    school = Bins(gold["education"], y)
+    assert school.transform(pd.Series(["categoria nova"]))[0] == 0
+
+
+def test_safer_bands_are_worth_more_points(card):
+    model, _, _ = card
+    table = model.points_table()
+    assert (table.groupby("variable")["points"].min() == 0).all()
+    for _, bands in table.groupby("variable"):
+        by_risk = bands.sort_values("default_rate")["points"].to_numpy()
+        assert (np.diff(by_risk) <= 0).all()
+
+
+def test_whole_points_give_almost_the_same_chance_as_the_model(card):
+    model, X, _ = card
+    printed = chance(model.points(X), model.odds_at_zero())
+    assert np.abs(printed - model.predict_proba(X)[:, 1]).max() < 0.03
+
+
+def test_twenty_points_double_the_odds():
+    low, high = chance(np.array([10, 30]), odds_at_zero=0.5)
+    assert (1 - high) / high == pytest.approx(2 * (1 - low) / low)
+
+
+def test_only_variables_that_keep_every_sign_right_come_in(card):
+    model, _, _ = card
+    assert 1 <= len(model.variables_) <= 5
+    assert (model.regression_.coef_ < 0).all()
+
+
+def test_a_variable_whose_points_would_come_out_backwards_stays_out():
+    # `b` acompanha `a`. Com `a` na conta, mais `b` é mais risco: os pontos dela inverteriam.
     rng = np.random.default_rng(0)
-    signal, noise = rng.normal(size=(2, 6000))
-    X = pd.DataFrame({"a": signal + 0.5 * noise, "b": signal + 1.5 * noise})
-    X["c"] = rng.normal(size=6000)
-    y = pd.Series((1.5 * signal + 0.7 * X["c"] + rng.logistic(size=6000) > 1).astype(int))
-    return X, y
+    a = rng.normal(size=4000)
+    b = a + rng.normal(scale=0.5, size=4000)
+    y = pd.Series((rng.uniform(size=4000) < 1 / (1 + np.exp(2 * a - b))).astype(int))
+    X = pd.DataFrame({"a": a, "b": b})
+    assert Scorecard(5).fit(X, y).variables_ == ["a"]
+    assert (Scorecard(None).fit(X, y).regression_.coef_ > 0).any()
 
 
-def fitted(name, X, y):
-    return get_model_spec(name).build(column_kinds(X), {"max_variables": 15}).fit(X, y)
-
-
-def test_inverted_variable_leaves_and_the_free_version_keeps_it(twins):
-    X, y = twins
-    free = scorecard.points_table(fitted("scorecard_livre", X, y))
-    fixed = scorecard.points_table(fitted("scorecard", X, y))
-    assert explain.inverted_variables(free) == ["b"]
-    assert explain.inverted_variables(fixed) == []
-    assert set(fixed["variable"]) == {"a", "c"}
-
-
-def test_points_of_the_table_add_up_to_the_score(twins):
-    X, y = twins
-    model = fitted("scorecard", X, y)
-    table = scorecard.points_table(model)
-    row = X.iloc[0]
-    total = 0
-    for name, part in table[table["bin"] != "Ausente"].groupby("variable"):
-        edges = [tuple(map(float, b.strip("()[]").split(","))) for b in part["bin"]]
-        # As faixas da tabela têm duas casas; só confere um valor longe das bordas.
-        assert min(abs(row[name] - e) for pair in edges for e in pair) > 0.01
-        hit = [low <= row[name] < high for low, high in edges]
-        total += int(part["points"][hit].iloc[0])
-    assert model.named_steps["model"].score_points(X.iloc[[0]])[0] == pytest.approx(total)
+def test_the_free_version_keeps_every_variable_with_enough_information(gold):
+    X, y = gold[list(features.FEATURE_SETS["completo"])], gold[features.TARGET]
+    model = Scorecard(None).fit(X, y)
+    assert model.variables_ == [c for c in X if model.bins_[c].iv >= 0.02]

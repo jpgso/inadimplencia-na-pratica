@@ -1,0 +1,1671 @@
+/* Formulário impresso em duas tintas: verde é o que já vem no papel, preto é o que o modelo
+   preencheu. Rosa é marca-texto: quem recebe o alerta. */
+
+@font-face {
+  font-family: Formulario;
+  src: url("../fonts/formulario.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Matricial;
+  src: url("../fonts/matricial.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Mesmas medidas da fonte final, para o texto não pular quando ela chega. */
+@font-face {
+  font-family: Reserva;
+  src: local("Arial Narrow"), local("Arial"), local("Liberation Sans");
+  size-adjust: 97%;
+}
+
+:root {
+  --form: #0a6844;
+  --line: #86bda1;
+  --zebra: #e4f2e9;
+  --marker: #ff9bd0;
+  --hatch: repeating-linear-gradient(135deg, #000 0 1.5px, #fff 1.5px 5px);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --stub: minmax(17rem, 24rem);
+  color-scheme: light;
+  accent-color: var(--form);
+}
+
+/* A página do Brasil é a via azul do mesmo formulário. */
+.blue {
+  --form: #1b3f94;
+  --line: #9cb0e0;
+  --zebra: #e6ecfa;
+  --forecast: #7a92d1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #000;
+  font: 400 1.0625rem/1.55 Formulario, Reserva, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+table,
+fieldset,
+legend,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.7rem, 1.6rem + 4.1vw, 5.6rem);
+  line-height: 0.95;
+}
+
+h2 {
+  font-size: clamp(2rem, 1.5rem + 1.9vw, 3.1rem);
+  line-height: 1;
+}
+
+h3 {
+  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.8rem);
+  line-height: 1.08;
+}
+
+p,
+figcaption {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--form);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--form);
+  outline-offset: 3px;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+  z-index: 9;
+  padding: 0.5rem 1rem;
+  background: #fff;
+}
+
+.skip:focus {
+  left: 0;
+}
+
+/* Cabeçalho */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 0.9rem var(--gutter);
+}
+
+.top a {
+  text-decoration: none;
+}
+
+.top a:hover {
+  text-decoration: underline;
+}
+
+.brand {
+  color: #000;
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: 1.25rem;
+}
+
+.top nav {
+  display: flex;
+  gap: 1.4rem;
+}
+
+/* Botões e grupos de escolha */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  padding: 0 var(--gutter);
+}
+
+.controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.controls legend {
+  float: left;
+  margin-right: 0.9rem;
+  color: var(--form);
+  font-stretch: 85%;
+}
+
+.controls label {
+  position: relative;
+  margin: 0 -1px -1px 0;
+}
+
+.controls input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.controls input + span,
+.button,
+.presets button {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--form);
+  background: #fff;
+  color: var(--form);
+  font-weight: 600;
+  font-stretch: 85%;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.controls label:hover span,
+.button:hover,
+.presets button:hover {
+  background: var(--zebra);
+}
+
+.controls input:checked + span,
+.presets button[aria-pressed="true"] {
+  background: var(--form);
+  color: #fff;
+}
+
+.controls input:focus-visible + span {
+  outline: 3px solid var(--form);
+  outline-offset: 3px;
+}
+
+/* A fila: o código de barras ocupa a largura toda */
+
+.hero {
+  overflow-x: clip;
+}
+
+.hero-text {
+  padding: clamp(0.75rem, 1.6vw, 1.5rem) var(--gutter) 1.1rem;
+}
+
+.lead {
+  max-width: 47rem;
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+}
+
+.barcode {
+  position: relative;
+  height: clamp(11rem, 36vh, 23rem);
+  margin-top: 2.6rem;
+}
+
+.bars,
+.bars svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bars rect {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.bars .alerted {
+  fill: var(--marker);
+  transition: none;
+}
+
+.scanner {
+  position: absolute;
+  inset: -0.75rem auto -0.75rem 0;
+  width: 4px;
+  margin-left: -2px;
+  background: #e3006f;
+  box-shadow: 0 0 1.5rem 0.4rem var(--marker);
+}
+
+/* O controle deslizante cobre o código inteiro: arrastar em qualquer ponto move o corte. */
+#corte {
+  --thumb: 44px;
+  position: absolute;
+  inset: -2.4rem calc(var(--thumb) / -2 + 0.5px) -0.6rem;
+  width: calc(100% + var(--thumb));
+  height: calc(100% + 3rem);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+#corte::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+#corte::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 100%;
+  appearance: none;
+  background: url("../img/corte.svg") center top / 44px auto no-repeat;
+}
+
+#corte::-moz-range-track {
+  height: 100%;
+}
+
+#corte::-moz-range-thumb {
+  width: var(--thumb);
+  height: 100%;
+  border: 0;
+  background: url("../img/corte.svg") center top / 44px auto no-repeat;
+}
+
+#corte:focus-visible {
+  outline-offset: -2px;
+}
+
+.barcode-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0;
+  font-weight: 600;
+  font-stretch: 85%;
+}
+
+#corte-posicao {
+  position: absolute;
+  left: 20%;
+  transform: translateX(-50%);
+  padding: 0 0.4rem;
+  background: #fff;
+}
+
+/* Campos de formulário: rótulo impresso em cima, valor matricial embaixo */
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 5), 1fr);
+  border: solid var(--form);
+  border-width: 1px 0 0 1px;
+}
+
+.hero .fields {
+  margin: 1.4rem var(--gutter) 0;
+}
+
+.fields div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.35rem 0.7rem 0.5rem;
+  border: solid var(--form);
+  border-width: 0 1px 1px 0;
+}
+
+dt {
+  color: var(--form);
+  font-stretch: 85%;
+  line-height: 1.25;
+}
+
+.fields dd,
+tfoot output {
+  font: 400 clamp(2rem, 3.6vw, 3.4rem) / 1 Matricial, monospace;
+  text-align: right;
+}
+
+.caption {
+  max-width: 62rem;
+  font-size: 0.9375rem;
+}
+
+.hero > .caption {
+  padding: 0.8rem var(--gutter) 0;
+}
+
+/* Cada seção é uma folha de carnê: conclusão no canhoto, prova na via, picote entre elas */
+
+.slip {
+  display: grid;
+  grid-template-columns: var(--stub) minmax(0, 1fr);
+  padding: 0 var(--gutter);
+}
+
+.slip,
+.slip-group {
+  margin-top: clamp(4rem, 9vw, 7.5rem);
+}
+
+.stub {
+  padding: 0.2rem 2.25rem 0.5rem 0;
+}
+
+.stub p,
+.stub .fields {
+  margin-top: 1rem;
+}
+
+.sheet {
+  min-width: 0;
+  padding: 0.2rem 0 0.5rem 2.25rem;
+  border-left: 2px dashed var(--line);
+}
+
+.slip-group > :not(.slip) {
+  margin-inline: var(--gutter);
+}
+
+.slip-group > h2 {
+  max-width: 22ch;
+}
+
+.slip-group > .controls {
+  margin-top: 1.25rem;
+  padding: 0;
+}
+
+.intro {
+  max-width: 44rem;
+  margin-top: 0.8rem;
+}
+
+.slip-group .slip {
+  margin-top: 3.5rem;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 3px double var(--form);
+  color: var(--form);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.25;
+}
+
+.unpaid {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+/* Legenda de cada desenho */
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+  color: var(--form);
+  font-stretch: 85%;
+}
+
+.key i {
+  display: inline-block;
+  width: 1.3rem;
+  height: 0.8rem;
+  margin-right: 0.3rem;
+  border: 1px solid #000;
+  background: #000;
+}
+
+.key .hatched {
+  background: var(--hatch);
+}
+
+.key .dashed {
+  height: 0.35rem;
+  border-width: 2px 0 0;
+  border-style: dashed;
+  background: none;
+}
+
+.key .dot {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 3px solid #000;
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+}
+
+.key .open {
+  background: #fff;
+}
+
+/* Tabelas */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: 0.8rem;
+  color: var(--form);
+  font-stretch: 85%;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.3rem 0.6rem 0.3rem 0;
+}
+
+th {
+  font-weight: 400;
+  text-align: left;
+}
+
+thead th {
+  color: var(--form);
+  font-stretch: 85%;
+  line-height: 1.25;
+  vertical-align: bottom;
+}
+
+td {
+  text-align: right;
+}
+
+/* Tira de traços: juntos são o total, e o marca-texto cobre a parte contada */
+
+.stripped {
+  --tick: 2%;
+  --step: 50px;
+  table-layout: fixed;
+}
+
+.stripped thead th:first-child {
+  width: 14.5rem;
+}
+
+.stripped td {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.value {
+  display: inline-block;
+  width: 3.4rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.strip {
+  display: inline-block;
+  width: calc(100% - 3.4rem);
+  width: round(down, 100% - 3.4rem, var(--step));
+  height: 1.8rem;
+  vertical-align: middle;
+  background:
+    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px var(--tick)),
+    linear-gradient(var(--marker) 0 0) 0 / var(--share) 100% no-repeat;
+}
+
+/* Aqui cada traço é uma pessoa em 100. */
+#grupos {
+  --tick: 1%;
+  --step: 100px;
+}
+
+#grupos thead th:first-child {
+  width: 9rem;
+}
+
+#grupos thead th:nth-child(2) {
+  width: 55%;
+}
+
+/* Régua de pares certos */
+
+.ruler {
+  --name: 12rem;
+  margin: 1rem 1.5rem 0 0;
+}
+
+.ruler-scale {
+  position: relative;
+  height: 2.5rem;
+  margin-left: var(--name);
+  background:
+    linear-gradient(#000 0 0) right bottom / 1px 0.9rem no-repeat,
+    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 20%) bottom / 100% 0.9rem no-repeat,
+    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 2%) bottom / 100% 0.45rem no-repeat;
+}
+
+.ruler-scale span,
+.ruler-range,
+.ruler-dot,
+.ruler-value {
+  position: absolute;
+  left: var(--at);
+}
+
+.ruler-scale span {
+  transform: translateX(-50%);
+  font-weight: 600;
+}
+
+.ruler-row {
+  display: grid;
+  grid-template-columns: var(--name) 1fr;
+  align-items: center;
+}
+
+.ruler-track {
+  position: relative;
+  height: 2.2rem;
+  border-right: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, #0000 1px 20%);
+}
+
+.ruler-range {
+  top: calc(50% - 2px);
+  width: var(--width);
+  height: 4px;
+  background: #000;
+}
+
+.ruler-dot {
+  top: calc(50% - 0.45rem);
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: -0.45rem;
+  border: 3px solid #000;
+  border-radius: 50%;
+  background: #000;
+}
+
+.traditional .ruler-dot {
+  background: #fff;
+}
+
+.ruler-value {
+  top: 50%;
+  padding-left: 0.8rem;
+  transform: translateY(-50%);
+  font-weight: 600;
+}
+
+details {
+  margin-top: 1.25rem;
+}
+
+summary {
+  width: fit-content;
+  color: var(--form);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+details table {
+  max-width: 36rem;
+  margin-top: 1rem;
+}
+
+.twins figure + figure {
+  margin-top: 2.25rem;
+}
+
+.twins .bars {
+  height: clamp(5rem, 9vw, 8rem);
+  margin-top: 0.7rem;
+}
+
+/* O mês de um cliente: fatura cheia, pagamento hachurado e o limite tracejado */
+
+.meters {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: var(--tall);
+}
+
+.meters::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--thumb, 0px) / 2 + (var(--tall) - var(--thumb, 0px)) / 6) 0 auto;
+  border-top: 2px dashed #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.meter {
+  flex: 3;
+  border: 1px solid var(--form);
+  background: linear-gradient(#000 0 0) bottom / 100% calc(var(--ratio) * 100%) no-repeat;
+}
+
+.meter.hatched {
+  flex: 2;
+  background-image: var(--hatch);
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 0.9rem;
+}
+
+.player {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--form);
+}
+
+.months {
+  --tall: 8rem;
+  margin-top: 0.6rem;
+  table-layout: fixed;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+
+.months th,
+.months td {
+  padding: 0.3rem 0.15rem;
+  text-align: center;
+  vertical-align: top;
+  font-stretch: 80%;
+}
+
+.months tr > :first-child {
+  width: 4.4rem;
+  color: var(--form);
+  text-align: left;
+}
+
+.months .late {
+  font-weight: 800;
+}
+
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  min-height: 3rem;
+  margin-top: 0.6rem;
+}
+
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  min-height: 3.5rem;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.score {
+  --columns: 2;
+}
+
+.score dd {
+  font-size: 2rem;
+}
+
+/* Controle deslizante com cara de campo: a tinta mostra o valor */
+
+.fill {
+  --thumb: 0.8rem;
+  --size: calc(var(--thumb) / 2 + var(--ratio, 0) * (100% - var(--thumb)));
+  display: block;
+  width: 100%;
+  height: 1.9rem;
+  margin: 0;
+  border: 1px solid var(--form);
+  background: linear-gradient(#000 0 0) left / var(--size) 100% no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+
+.fill.hatched {
+  background-image: var(--hatch);
+}
+
+.fill::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 1.9rem;
+  border: 2px solid #000;
+  background: #fff;
+  appearance: none;
+}
+
+.fill::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: 100%;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+}
+
+/* Simulador */
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding-right: 1px;
+}
+
+.presets button {
+  margin: 0 -1px -1px 0;
+}
+
+.booklet {
+  margin-top: 1.25rem;
+  border: 1px solid var(--form);
+}
+
+.booklet label > span:first-child,
+.premises label > span {
+  color: var(--form);
+  font-stretch: 85%;
+}
+
+.booklet label b,
+.premises b {
+  font-weight: 600;
+}
+
+.limit {
+  display: grid;
+  grid-template-columns: auto 7rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 2px dashed var(--line);
+}
+
+.coupons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.coupon {
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+
+.coupon + .coupon {
+  border-left: 2px dashed var(--line);
+}
+
+.coupon legend {
+  float: left;
+  margin-bottom: 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 75%;
+}
+
+.coupon label {
+  display: block;
+}
+
+.situation {
+  clear: both;
+}
+
+.situation span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+select {
+  width: 100%;
+  padding: 0.3rem 0.2rem;
+  border: 1px solid var(--form);
+  border-radius: 0;
+  background: #fff;
+  font-stretch: 75%;
+}
+
+.coupon .meters {
+  --tall: 10rem;
+  --thumb: 0.8rem;
+  gap: 0.5rem;
+  height: auto;
+  margin-top: 0.7rem;
+}
+
+.coupon .meters label {
+  display: flex;
+  flex: 3;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.coupon .meters label + label {
+  flex: 2;
+}
+
+.coupon .fill {
+  order: -1;
+  width: 100%;
+  height: var(--tall);
+  margin-bottom: 0.4rem;
+  background-position: bottom;
+  background-size: 100% var(--size);
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+.coupon .fill::-webkit-slider-runnable-track {
+  width: 100%;
+}
+
+.coupon .fill::-webkit-slider-thumb {
+  width: 100%;
+  height: var(--thumb);
+}
+
+.coupon .fill::-moz-range-thumb {
+  width: 100%;
+  height: var(--thumb);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem;
+  margin-top: 2.5rem;
+}
+
+.answers table {
+  margin: 1rem 0;
+}
+
+.printout th,
+.printout td {
+  padding: 0.4rem 0.6rem;
+}
+
+.printout tbody tr:nth-child(odd) {
+  background: var(--zebra);
+}
+
+tfoot th {
+  font-weight: 800;
+}
+
+tfoot output {
+  white-space: nowrap;
+}
+
+.printout .flow {
+  width: 36%;
+}
+
+#extrato th:first-child {
+  white-space: nowrap;
+}
+
+#extrato thead th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.flow span {
+  display: block;
+  width: max(2px, var(--size) * 100%);
+  height: 0.9rem;
+  margin-left: calc(var(--from) * 100%);
+  border: 1px solid #000;
+  background: #000;
+}
+
+.flow .down {
+  background: #fff;
+}
+
+.marked {
+  background: var(--marker);
+}
+
+.card th {
+  width: 9.5rem;
+  line-height: 1.25;
+}
+
+.bands {
+  text-align: left;
+  font-stretch: 80%;
+  line-height: 1.3;
+}
+
+.bands > span {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin: 0 -1px -1px 0;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--form);
+}
+
+.bands .chosen {
+  background: var(--marker);
+}
+
+.card td:last-child {
+  font: 400 1.6rem / 1 Matricial, monospace;
+}
+
+/* Lista de trabalho: formulário contínuo, com as furações da impressora */
+
+.scroll {
+  --hole: radial-gradient(circle, #fff 0.3rem, var(--line) 0.32rem 0.37rem, #0000 0.4rem);
+  margin-top: 1.25rem;
+  padding: 0 1.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background:
+    var(--hole) 0 0 / 1.75rem 1.5rem repeat-y,
+    var(--hole) 100% 0 / 1.75rem 1.5rem repeat-y;
+}
+
+#lista-tabela {
+  min-width: 60rem;
+  border: dashed var(--line);
+  border-width: 0 1px;
+}
+
+#lista-tabela thead th {
+  width: 7rem;
+  text-align: right;
+}
+
+#lista-tabela th:nth-child(6) {
+  min-width: 9rem;
+}
+
+#lista-tabela tr > :first-child {
+  width: 4rem;
+  text-align: left;
+}
+
+#lista-tabela tr > :nth-child(7) {
+  width: auto;
+  padding-left: 2rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#lista-tabela .stamp {
+  white-space: nowrap;
+}
+
+.slip-group > .caption,
+.slip-group > .button {
+  margin-top: 0.9rem;
+}
+
+/* Perdas: duas vias do mesmo carnê */
+
+.premises {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 1.25rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.premises label > span {
+  display: block;
+  line-height: 1.25;
+}
+
+.premises .fill {
+  margin-top: 0.3rem;
+}
+
+.copies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 2.25rem;
+}
+
+.copy {
+  --columns: 2;
+  padding-right: 2.25rem;
+}
+
+.copy + .copy {
+  padding: 0 0 0 2.25rem;
+  border-left: 2px dashed var(--line);
+}
+
+.copy .fields {
+  margin-top: 0.9rem;
+}
+
+.copy dd {
+  margin-top: 0.7rem;
+  font-size: clamp(1.25rem, 2.3vw, 2.2rem);
+  white-space: nowrap;
+}
+
+/* A bobina do Brasil: uma linha por mês, e o cabeçalho mostra o mês em leitura */
+
+.roll {
+  --years: 3.2rem;
+  --gap: 1.5rem;
+  margin: 0 var(--gutter);
+}
+
+.roll-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding-bottom: 0.6rem;
+  background: #fff;
+}
+
+.roll-head p {
+  padding: 0.6rem 0 0.3rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 75%;
+}
+
+.roll-head p::first-letter {
+  text-transform: uppercase;
+}
+
+.roll-head dl,
+.paper {
+  display: grid;
+  grid-template-columns: var(--years) repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+.roll-head dl::before {
+  content: "";
+}
+
+.roll-head dl div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.35rem 0.7rem 0.5rem;
+  border: 1px solid var(--form);
+}
+
+.roll-head dd {
+  margin-top: 0.4rem;
+  font: 400 clamp(1.25rem, 3vw, 2.6rem) / 1 Matricial, monospace;
+  text-align: right;
+}
+
+.paper {
+  --row: 5px;
+  position: relative;
+  height: calc(var(--lines, 200) * var(--row));
+  margin-bottom: 1rem;
+}
+
+.paper svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.paper .forecast,
+.key .forecast {
+  fill: var(--forecast);
+  border-color: var(--forecast);
+  background: var(--forecast);
+}
+
+.paper .whisker {
+  fill: var(--form);
+}
+
+.key .whisker {
+  height: 0.2rem;
+  border: 0;
+  background: var(--form);
+  vertical-align: 0.25rem;
+}
+
+.years span,
+.line,
+.rule {
+  position: absolute;
+  top: calc(var(--at) * var(--row));
+}
+
+.years span {
+  left: 0;
+  color: var(--form);
+  font-size: 0.875rem;
+  font-stretch: 80%;
+  line-height: 1;
+}
+
+.line {
+  left: calc(var(--years) + var(--gap));
+  right: 0;
+  height: var(--row);
+  background: var(--marker);
+  mix-blend-mode: multiply;
+}
+
+.rule {
+  left: calc(var(--years) + var(--gap));
+  width: calc((100% - var(--years) - 3 * var(--gap)) / 3);
+  border-top: 2px dashed var(--form);
+  color: var(--form);
+  font-size: 0.875rem;
+  font-stretch: 80%;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.sheet > .strip {
+  display: block;
+  width: 100%;
+  height: 5rem;
+  margin: 0.8rem 0;
+}
+
+.rule-share {
+  --tick: calc(100% / 78);
+  --share: calc(100% * 53 / 78);
+}
+
+.ledger {
+  max-width: 40rem;
+}
+
+.ledger thead th {
+  text-align: right;
+}
+
+.ledger tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+table + .caption {
+  margin-top: 1rem;
+}
+
+/* Instruções e comprovante */
+
+.sheet ul {
+  padding-left: 1.1rem;
+}
+
+.sheet li + li,
+.sheet ul + p {
+  margin-top: 0.7rem;
+}
+
+.sheet li::marker {
+  color: var(--form);
+}
+
+[data-ref] {
+  white-space: nowrap;
+}
+
+.receipt-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline dotted 2px var(--form);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.receipt-link:hover {
+  background: var(--zebra);
+}
+
+.receipt {
+  --teeth: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  position: fixed;
+  inset: var(--top) auto var(--bottom) clamp(1rem, var(--left), 100vw - 22rem);
+  width: min(21rem, 100vw - 2rem);
+  max-height: calc(var(--room) - 1.2rem);
+  margin: 0.6rem 0;
+  padding: 1.2rem 1.3rem 1.8rem;
+  border: 0;
+  background: var(--zebra);
+  color: #000;
+  mask: var(--teeth);
+}
+
+.receipt h2 {
+  font-size: 1.5rem;
+}
+
+.receipt dl div {
+  margin-top: 0.7rem;
+}
+
+.receipt dd {
+  overflow-wrap: anywhere;
+}
+
+/* Só aparece se um arquivo de dados não chegar. */
+.notice {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.8rem var(--gutter);
+  background: var(--marker);
+}
+
+.notice:empty {
+  display: none;
+}
+
+footer {
+  margin-top: clamp(4rem, 9vw, 7.5rem);
+  padding: 1.5rem var(--gutter) 2.5rem;
+  border-top: 2px dashed var(--line);
+  font-size: 0.9375rem;
+}
+
+footer p + p {
+  margin-top: 0.4rem;
+}
+
+.narrow {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .slip,
+  .answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .stub {
+    padding-right: 0;
+  }
+
+  .sheet {
+    margin-top: 1.5rem;
+    padding: 1.75rem 0 0;
+    border-top: 2px dashed var(--line);
+    border-left: 0;
+  }
+
+  .coupons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .coupon:nth-child(n + 4) {
+    border-top: 2px dashed var(--line);
+  }
+
+  .coupon:nth-child(4) {
+    border-left: 0;
+  }
+
+  .scroll {
+    padding-right: 0;
+    background: var(--hole) 0 0 / 1.75rem 1.5rem repeat-y;
+  }
+
+  #lista-tabela {
+    min-width: 0;
+    border-right: 0;
+    border-spacing: 0;
+    border-collapse: separate;
+    font-stretch: 80%;
+  }
+
+  #lista-tabela tr > :nth-child(n) {
+    width: auto;
+    padding-inline: 0.5rem;
+  }
+
+  #lista-tabela thead tr,
+  #lista-tabela tr:nth-child(even) {
+    background: #fff;
+  }
+
+  /* O desfecho é o canhoto: fica à vista enquanto o resto da lista corre por baixo. */
+  #lista-tabela tr > :last-child {
+    position: sticky;
+    right: -1px;
+    border-left: 2px dashed var(--line);
+    background: inherit;
+  }
+
+  #lista-tabela tr > :nth-child(7) {
+    white-space: normal;
+  }
+
+  .premises {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero .fields {
+    --columns: 6;
+  }
+
+  .hero .fields div {
+    grid-column: span 2;
+  }
+
+  .hero .fields div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 44rem) {
+  .controls fieldset {
+    width: 100%;
+  }
+
+  .controls legend {
+    float: none;
+    padding-bottom: 0.35rem;
+  }
+
+  .game,
+  .copies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .copy {
+    padding-right: 0;
+  }
+
+  .copy + .copy {
+    margin-top: 1.75rem;
+    padding: 1.75rem 0 0;
+    border-top: 2px dashed var(--line);
+    border-left: 0;
+  }
+
+  .hero .fields div:nth-child(n) {
+    grid-column: span 3;
+  }
+
+  .hero .fields div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .stripped,
+  #grupos {
+    --tick: 4%;
+    --step: 25px;
+  }
+
+  .stripped thead th:first-child {
+    width: 6.6rem;
+  }
+
+  #grupos thead th:first-child {
+    width: 4.8rem;
+  }
+
+  #grupos thead th:nth-child(2) {
+    width: 31%;
+  }
+
+  .value {
+    display: block;
+  }
+
+  .strip {
+    width: round(down, 100%, var(--step));
+    height: 1.2rem;
+  }
+
+  .presets button {
+    flex: 1 1 auto;
+  }
+
+  .ruler {
+    --name: 0;
+    margin-right: 0.5rem;
+  }
+
+  .ruler-row {
+    grid-template-columns: 1fr;
+    margin-top: 0.5rem;
+  }
+
+  .ruler-track {
+    height: 1.6rem;
+  }
+
+  /* Nesta escala o intervalo cabe dentro do ponto. Ele continua na tabela dos números. */
+  .interval {
+    display: none;
+  }
+
+  .limit {
+    grid-template-columns: 1fr auto;
+  }
+
+  .limit .fill {
+    grid-column: 1 / -1;
+  }
+
+  .roll {
+    --years: 2.2rem;
+    --gap: 0.6rem;
+  }
+
+  .roll-head dl div {
+    padding: 0.3rem 0.4rem 0.4rem;
+  }
+
+  .roll-head dt {
+    line-height: 1.15;
+  }
+
+  .roll-head dd {
+    font-size: 1.15rem;
+  }
+
+  .rule {
+    font-size: 0;
+  }
+
+  /* No celular, o carnê deita: um mês por linha, com barras horizontais. */
+  .coupons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coupon + .coupon {
+    border-top: 2px dashed var(--line);
+    border-left: 0;
+  }
+
+  .coupon legend {
+    width: 6.5rem;
+  }
+
+  .situation {
+    clear: none;
+    overflow: hidden;
+  }
+
+  .coupon .meters {
+    gap: 1.25rem;
+    margin-top: 0.4rem;
+  }
+
+  .coupon .meters::before {
+    display: none;
+  }
+
+  .coupon .meters label {
+    flex: 1;
+    flex-flow: row wrap;
+    justify-content: space-between;
+  }
+
+  .coupon .meters label + label {
+    flex: 1;
+  }
+
+  .coupon .fill {
+    order: 1;
+    height: 1.9rem;
+    margin: 0.2rem 0 0;
+    background-position: left;
+    background-size: var(--size) 100%;
+    writing-mode: horizontal-tb;
+    direction: ltr;
+  }
+
+  .coupon .fill::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: 1.9rem;
+  }
+
+  .coupon .fill::-moz-range-thumb {
+    width: var(--thumb);
+    height: 100%;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  #lista-tabela tr > :nth-child(7) {
+    white-space: nowrap;
+  }
+
+  .card th {
+    width: 7rem;
+  }
+
+  .printout .flow {
+    width: 20%;
+  }
+
+  #extrato tr > * {
+    padding-inline: 0.35rem;
+  }
+
+  #extrato tbody th:first-child,
+  #extrato thead th:nth-child(n) {
+    white-space: normal;
+  }
+}
+
+/* No alto contraste do sistema, as cores somem. Os desenhos e a opção escolhida guardam a tinta. */
+@media (forced-colors: active) {
+  .controls input:checked + span,
+  .presets button[aria-pressed="true"],
+  .bars,
+  .strip,
+  .meter,
+  .fill,
+  .key i,
+  .marked,
+  .bands .chosen,
+  .paper,
+  .ruler {
+    forced-color-adjust: none;
+  }
+
+  .bars,
+  .strip,
+  .meter,
+  .fill,
+  .paper,
+  .ruler {
+    background-color: #fff;
+    color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

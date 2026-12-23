@@ -6,15 +6,16 @@ Projeto de portfólio que testa com dados abertos as hipóteses do TCC do autor.
 
 - Texto, telas e comentários em português; nomes de código em inglês.
 - Só dados abertos: base da UCI (CC BY 4.0) e séries do Banco Central. Citar as fontes.
-- O teste de 20% já foi aberto para os modelos do painel. Não reabrir nem usar para escolher (ADR-0002).
+- O teste de 20% já foi aberto para a versão anterior dos modelos. Não reabrir nem usar para escolher (ADR-0002).
 - Conjuntos de variáveis só em `features.py`; regras das hipóteses só em `hypotheses.py`.
 - Pré-processamento dentro do `Pipeline`, ajustado só no treino. Pesos de classe, sem reamostragem.
 - Acurácia só com o aviso de que a base é desbalanceada.
 - Nada sobre o Brasil a partir da base de Taiwan.
-- O modelo final não usa gênero, idade, escolaridade nem estado civil (ADR-0004).
-- `docs/*.html` e `docs/dados/` são gerados: rode `uv run just pagina` depois de mudar resultados ou textos do painel. A conta
-  das perdas existe em `losses.py` e em `docs/assets/conta.js`: mude as duas (ADR-0007).
+- O modelo final não usa gênero, idade, escolaridade nem estado civil. A chance nunca cai quando um atraso piora nem sobe
+  quando um pagamento aumenta (ADR-0004 e ADR-0008).
+- `docs/data/` é gerado por `uv run just pagina`. O HTML não é gerado: cada número traz `data-ref` com o campo de `reports/`, e
+  os testes apontam o que ficou velho. As contas do navegador têm de bater com as do Python (ADR-0009).
 
 ## Comandos
 
-`uv run just setup`, `test`, `lint`, `painel`; `uv run just tudo` refaz os resultados. `uv run just` lista todos.
+`uv run just setup`, `test`, `lint`, `ver-pagina`; `uv run just tudo` refaz os resultados. `uv run just` lista todos.

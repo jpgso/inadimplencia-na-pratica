@@ -1,70 +1,53 @@
 """Auditoria de viés por gênero e idade e o custo de reduzi-lo (ADR-0004).
 
-Uso: python -m credit_risk.fairness
-
-Usa só a validação cruzada dos 80% de treino. Em todos os cenários, os 20% de maior risco recebem
-o alerta, então a comparação é sobre quem é alertado, e não sobre quantos.
+Em todos os cenários, os 20% de maior risco recebem o alerta: a comparação é sobre quem é alertado,
+e não sobre quantos.
 """
 
-import argparse
-import sys
 import warnings
 
 import numpy as np
 import pandas as pd
 from fairlearn.reductions import EqualizedOdds, ErrorRate, ExponentiatedGradient
 from scipy.stats import binom
-from sklearn.metrics import r2_score, roc_auc_score
+from sklearn.metrics import r2_score
 from sklearn.model_selection import KFold, cross_val_predict
 from xgboost import XGBClassifier, XGBRegressor
 
-from credit_risk import REPORTS_DIR, SEED, benchmark, cards_model, features
-from credit_risk.explain import FINAL_COLUMNS, final_scorer
+from credit_risk import REPORTS_DIR, SEED, features, final_model, metrics, write_json
+from credit_risk.decision import ALERT_SHARE
+from credit_risk.validation import Scorer, cross_scores, training_rows
 
-ALERT_SHARE = cards_model.HIGH_RISK_SHARE
-AGE_EDGES = (0, 29, 39, 49, 200)
-AGE_LABELS = ("Até 29", "30 a 39", "40 a 49", "50 ou mais")
-GENDER_LABELS = {"F": "Mulheres", "M": "Homens"}
+AGES = {"Até 29": 29, "30 a 39": 39, "40 a 49": 49, "50 ou mais": 200}
 RELEVANT = 0.05
-RESULTS_PATH = REPORTS_DIR / "vies.json"
-SCENARIO_LABELS = {
-    "final": "Modelo final, sem os quatro dados pessoais",
-    "com_genero": "Com gênero",
-    "com_idade": "Com idade",
-    "com_todos": "Com os quatro",
-    "mitigado": "Treinado para aproximar os erros",
+SCENARIOS = {
+    "com_genero": ("sex",),
+    "com_idade": ("age",),
+    "com_todos": features.SENSITIVE,
 }
 
 
-def groups(frame: pd.DataFrame) -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "gender": frame["sex"].map(GENDER_LABELS),
-            "age": pd.cut(frame["age"], AGE_EDGES, labels=AGE_LABELS).astype(str),
-        },
-        index=frame.index,
-    )
+def groups(frame: pd.DataFrame) -> dict[str, pd.Series]:
+    ages = pd.cut(frame["age"], [0, *AGES.values()], labels=list(AGES)).astype(str)
+    return {"gender": frame["sex"].map({"F": "Mulheres", "M": "Homens"}), "age": ages}
 
 
-def encoded(frame: pd.DataFrame, extra: tuple[str, ...]) -> pd.DataFrame:
+def with_personal_data(frame: pd.DataFrame, extra: tuple[str, ...]) -> pd.DataFrame:
     """As variáveis do modelo final mais as pedidas; texto vira uma coluna por categoria."""
-    added = pd.get_dummies(frame[list(extra)], dtype=float) if extra else pd.DataFrame()
-    return pd.concat([frame[FINAL_COLUMNS], added], axis=1)
+    return frame[final_model.COLUMNS].join(pd.get_dummies(frame[list(extra)], dtype=float))
 
 
-def mitigated_scorer(sensitive: pd.Series) -> benchmark.Scorer:
-    """Mistura de XGBoost que busca taxas de erro parecidas entre os grupos.
+def mitigated(sensitive: pd.Series) -> Scorer:
+    """Mistura de modelos treinada para dar taxas de erro parecidas entre os grupos.
 
-    O grupo entra só no treino; para pontuar um cliente novo, ele não é informado. O escore é a
-    fração da mistura que recusaria o cliente. Errar um inadimplente custa mais, na mesma razão dos
-    pesos de classe.
+    O grupo só entra no treino: para pontuar um cliente novo, ele não é informado. O escore é a
+    parte da mistura que alertaria o cliente.
     """
 
     def score(X, y, X_valid):
         rate = float(y.mean())
-        estimator = cards_model.build("xgboost").named_steps["model"].set_params(n_jobs=1)
-        mitigator = ExponentiatedGradient(
-            estimator,
+        search = ExponentiatedGradient(
+            final_model.build(list(X)),
             constraints=EqualizedOdds(),
             objective=ErrorRate(costs={"fp": rate, "fn": 1 - rate}),
             eps=0.01,
@@ -72,165 +55,131 @@ def mitigated_scorer(sensitive: pd.Series) -> benchmark.Scorer:
         )
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            mitigator.fit(X, y, sensitive_features=sensitive.loc[X.index])
-            return np.asarray(mitigator._pmf_predict(X_valid))[:, 1], {}
+            search.fit(X, y, sensitive_features=sensitive.loc[X.index])
+            # `predict` sorteia um modelo da mistura por cliente. A proporção só sai por aqui.
+            return np.asarray(search._pmf_predict(X_valid))[:, 1], {}
 
     return score
 
 
-def alerts(score: pd.Series, share: float = ALERT_SHARE) -> pd.Series:
-    """Marca exatamente a parte de maior risco; empates saem por um sorteio com semente fixa."""
-    order = pd.DataFrame(
-        {
-            "score": score.round(12),
-            "tie": pd.Series(
-                np.random.default_rng(SEED).permutation(len(score)), index=score.index.sort_values()
-            ),
-        }
-    ).sort_values(["score", "tie"], ascending=False)
-    flagged = pd.Series(False, index=score.index)
-    flagged.loc[order.index[: round(share * len(score))]] = True
+def alerts(score: np.ndarray, share: float = ALERT_SHARE) -> np.ndarray:
+    """Marca a parte pedida, do maior risco para o menor; empate sai por sorteio de semente fixa."""
+    lottery = np.random.default_rng(SEED).permutation(len(score))
+    flagged = np.zeros(len(score), dtype=bool)
+    flagged[np.lexsort((lottery, -np.round(score, 12)))[: round(share * len(score))]] = True
     return flagged
 
 
-def _rates(count: np.ndarray, hits: np.ndarray) -> np.ndarray:
-    """Alerta geral, entre bons e entre inadimplentes; última dimensão: (bons, maus)."""
-    overall = hits.sum(axis=-1) / count.sum(axis=-1)
-    return np.concatenate([overall[..., None], hits / count], axis=-1)
+def audit(y: np.ndarray, flagged: np.ndarray, group: pd.Series, n_boot: int = 1_000) -> dict:
+    """Taxas de alerta por grupo, média das repetições (`flagged` tem uma linha por repetição)."""
+    names = sorted(group.unique())
+    cells = [[(group.to_numpy() == g) & (y == target) for target in (0, 1)] for g in names]
+    count = np.array([[cell.sum() for cell in row] for row in cells])
+    hits = np.array([[[f[cell].sum() for cell in row] for row in cells] for f in flagged])
 
+    def gaps(hits: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Maior menos menor grupo: no alerta geral e na pior das duas taxas de erro."""
+        overall = hits.sum(axis=-1) / count.sum(axis=-1)
+        spread = np.ptp(hits / count, axis=-2).max(axis=-1)
+        return np.ptp(overall, axis=-1), spread
 
-def _gaps(rates: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """(paridade, chances iguais) a partir das taxas por grupo, no penúltimo eixo."""
-    spread = rates.max(axis=-2) - rates.min(axis=-2)
-    return spread[..., 0], np.maximum(spread[..., 1], spread[..., 2])
-
-
-def audit(y: pd.Series, flagged: list[pd.Series], group: pd.Series, n_boot: int = 1_000) -> dict:
-    """Taxas por grupo e as duas diferenças, com intervalo; média das repetições."""
-    labels = sorted(group.unique())
-    count = np.array([[((group == g) & (y == t)).sum() for t in (0, 1)] for g in labels])
-    hits = np.array(
-        [[[f[(group == g) & (y == t)].sum() for t in (0, 1)] for g in labels] for f in flagged]
-    )
-    rates = _rates(count, hits)  # repetição, grupo, medida
-    parity, odds = (gap.mean() for gap in _gaps(rates))
-    # Sortear clientes com reposição dentro de grupo e alvo equivale a uma binomial em cada célula.
-    # A mesma célula usa o mesmo sorteio nas repetições, que avaliam os mesmos clientes.
-    rng = np.random.default_rng(SEED)
-    uniform = rng.uniform(size=(n_boot, *count.shape))
+    # Sortear clientes com reposição dentro de grupo e alvo equivale a uma binomial por célula. O
+    # sorteio de cada célula é o mesmo nas repetições, que avaliam os mesmos clientes.
+    uniform = np.random.default_rng(SEED).uniform(size=(n_boot, *count.shape))
     draws = np.stack([binom.ppf(uniform, count, h / count) for h in hits], axis=1)
-    boot_parity, boot_odds = (gap.mean(axis=1) for gap in _gaps(_rates(count, draws)))
-
-    def interval(values):
-        return [round(float(v), 4) for v in np.percentile(values, [2.5, 97.5])]
-
-    mean = rates.mean(axis=0)
+    parity, odds = (
+        {"value": round(float(value.mean()), 4), "interval": metrics.interval(boot.mean(axis=1))}
+        for value, boot in zip(gaps(hits), gaps(draws), strict=True)
+    )
+    mean = hits.mean(axis=0)
     return {
-        "groups": [
-            {
-                "group": g,
+        "groups": {
+            g: {
                 "clients": int(count[i].sum()),
                 "default_rate": round(float(count[i, 1] / count[i].sum()), 4),
-                "alert_rate": round(float(mean[i, 0]), 4),
-                "alert_among_good": round(float(mean[i, 1]), 4),
-                "alert_among_bad": round(float(mean[i, 2]), 4),
+                "alert_rate": round(float(mean[i].sum() / count[i].sum()), 4),
+                "alert_among_good": round(float(mean[i, 0] / count[i, 0]), 4),
+                "alert_among_bad": round(float(mean[i, 1] / count[i, 1]), 4),
             }
-            for i, g in enumerate(labels)
-        ],
-        "parity": {"value": round(float(parity), 4), "interval": interval(boot_parity)},
-        "equalized_odds": {"value": round(float(odds), 4), "interval": interval(boot_odds)},
-        "relevant": bool(max(parity, odds) >= RELEVANT),
-    }
-
-
-def same_volume(y: pd.Series, final: list[pd.Series], other: list[pd.Series], by) -> dict:
-    """Compara dois cenários sem depender de sorteio nos empates (análise posterior, ADR-0004).
-
-    O modelo mitigado dá notas grossas: muitos clientes empatam no corte dos 20%. Aqui ele alerta
-    todos os empatados, e o modelo final alerta a mesma quantidade, os seus de maior risco.
-    """
-    flags: dict[str, list[pd.Series]] = {"final": [], "mitigado": []}
-    drawn = []
-    for ours, theirs in zip(final, other, strict=True):
-        theirs = theirs.round(12)
-        places = round(ALERT_SHARE * len(theirs))
-        cut = theirs.nlargest(places).min()
-        flags["mitigado"].append(theirs >= cut)
-        flags["final"].append(alerts(ours, float((theirs >= cut).mean())))
-        above = int((theirs > cut).sum())
-        # Se todos os empatados cabem no alerta, não houve sorteio.
-        drawn.append(0.0 if (theirs >= cut).sum() == places else (places - above) / places)
-    return {
-        "alerts_drawn_at_random": round(float(np.mean(drawn)), 4),
-        "alert_share": round(float(np.mean([f.mean() for f in flags["mitigado"]])), 4),
-        **{
-            name: {
-                "precision": round(float(np.mean([y[f].mean() for f in flagged])), 4),
-                **{a: audit(y, flagged, by[a]) for a in by},
-            }
-            for name, flagged in flags.items()
+            for i, g in enumerate(names)
         },
+        "parity": parity,
+        "equalized_odds": odds,
+        "relevant": max(parity["value"], odds["value"]) >= RELEVANT,
     }
+
+
+def calibration(score: np.ndarray, group: pd.Series) -> dict[str, float]:
+    mean = pd.Series(score.mean(axis=0), index=group.index).groupby(group).mean()
+    return {str(name): round(float(value), 4) for name, value in mean.items()}
 
 
 def recoverable(frame: pd.DataFrame) -> dict[str, float]:
     """Quanto do gênero e da idade as variáveis do modelo final deixam adivinhar."""
-    X = frame[FINAL_COLUMNS]
-    folds = KFold(5, shuffle=True, random_state=SEED)
+    X, male = frame[final_model.COLUMNS], (frame["sex"] == "M").astype(int)
     options = {"max_depth": 4, "n_estimators": 200, "learning_rate": 0.05, "random_state": SEED}
-    male = (frame["sex"] == "M").astype(int)
-    gender = cross_val_predict(XGBClassifier(**options), X, male, cv=folds, method="predict_proba")[
-        :, 1
-    ]
-    age = cross_val_predict(XGBRegressor(**options), X, frame["age"], cv=folds)
+    split = KFold(5, shuffle=True, random_state=SEED)
+    gender = cross_val_predict(XGBClassifier(**options), X, male, cv=split, method="predict_proba")
+    age = cross_val_predict(XGBRegressor(**options), X, frame["age"], cv=split)
     return {
-        "gender_auc": round(float(roc_auc_score(male, gender)), 4),
+        "gender_auc": round(metrics.auc(male, gender[:, 1]), 4),
         "age_r2": round(float(r2_score(frame["age"], age)), 4),
     }
 
 
-def run(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
-    train = benchmark.training_rows(frame)
-    y, by = train[features.TARGET], groups(train)
-    base = encoded(train, ())
-    jobs = {
-        "final": (final_scorer, base),
-        "com_genero": (final_scorer, encoded(train, ("sex",))),
-        "com_idade": (final_scorer, encoded(train, ("age",))),
-        "com_todos": (final_scorer, encoded(train, features.SENSITIVE)),
-        "mitigado": (mitigated_scorer(by["gender"] + "|" + by["age"]), base),
+def same_volume(y: np.ndarray, final: np.ndarray, other: np.ndarray, by: dict) -> dict:
+    """Modelo final e mitigado com o mesmo número de alertas, sem sorteio nos empates (ADR-0004).
+
+    O mitigado dá notas grossas, com muitos clientes empatados no corte dos 20%. Aqui ele alerta
+    todos os empatados, e o final alerta a mesma quantidade.
+    """
+    places = round(ALERT_SHARE * len(y))
+    theirs = np.array([p >= np.sort(p)[-places] for p in np.round(other, 12)])
+    ours = np.array([alerts(p, f.mean()) for p, f in zip(final, theirs, strict=True)])
+    return {
+        "alert_share": round(float(theirs.mean()), 4),
+        **{
+            name: {"precision": round(float(np.mean([y[f].mean() for f in flagged])), 4)}
+            | {attribute: audit(y, flagged, group) for attribute, group in by.items()}
+            for name, flagged in (("final", ours), ("mitigado", theirs))
+        },
     }
-    scores, _ = benchmark.cross_scores(jobs, y)
-    boot = benchmark.bootstrap_auc(scores, y)
-    result: dict = {"alert_share": ALERT_SHARE, "scenarios": {}, "recoverable": recoverable(train)}
-    for name in jobs:
-        flagged = [alerts(part.droplevel(0)) for _, part in scores[name].groupby(level=0)]
-        hit = float(np.mean([y[f].mean() for f in flagged]))
-        result["scenarios"][name] = {
+
+
+def run(train: pd.DataFrame, n_boot: int = metrics.N_BOOTSTRAP) -> dict:
+    y, by = train[features.TARGET], groups(train)
+    base = train[final_model.COLUMNS]
+    jobs = {"final": (final_model.scorer(), base)}
+    for name, extra in SCENARIOS.items():
+        jobs[name] = (final_model.scorer(), with_personal_data(train, extra))
+    jobs["mitigado"] = (mitigated(by["gender"] + by["age"]), base)
+    scores, _ = cross_scores(jobs, y)
+    boot = metrics.bootstrap_auc(scores, y, n_boot)
+    target, values = y.to_numpy(), {n: scores[n].to_numpy().reshape(-1, len(y)) for n in scores}
+    scenarios = {}
+    for name, score in values.items():
+        flagged = np.array([alerts(p) for p in score])
+        scenarios[name] = {
             "auc": round(float(boot[name][0]), 4),
-            "auc_minus_final": benchmark.rounded(benchmark.difference(boot, name, "final")),
-            "precision": round(hit, 4),
-            **{attribute: audit(y, flagged, by[attribute]) for attribute in by},
-        }
-    parts = {n: [p.droplevel(0) for _, p in scores[n].groupby(level=0)] for n in scores}
-    result["same_volume"] = same_volume(y, parts["final"], parts["mitigado"], by)
-    return result, scores
+            "auc_minus_final": metrics.rounded(metrics.difference(boot, name, "final")),
+        } | {attribute: audit(target, flagged, group) for attribute, group in by.items()}
+    return {
+        "alert_share": ALERT_SHARE,
+        "relevant_gap": RELEVANT,
+        "scenarios": scenarios,
+        "mean_chance": {a: calibration(values["final"], group) for a, group in by.items()},
+        "recoverable": recoverable(train),
+        "same_volume": same_volume(target, values["final"], values["mitigado"], by),
+    }
 
 
-def main(argv: list[str] | None = None) -> int:
-    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
-    try:
-        frame = features.load()
-    except FileNotFoundError as error:
-        print(error, file=sys.stderr)
-        return 1
-    result, _ = run(frame)
-    benchmark.write_json(RESULTS_PATH, result)
+def main() -> None:
+    result = run(training_rows(features.load()))
+    write_json(REPORTS_DIR / "vies.json", result)
     for name, block in result["scenarios"].items():
         gaps = {a: block[a]["equalized_odds"]["value"] for a in ("gender", "age")}
         print(name, block["auc"], gaps)
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -1,5 +1,5 @@
 # Dados baixados e camadas geradas: `just dados` refaz tudo
-data/
+/data/
 .env
 
 # Ambiente e caches

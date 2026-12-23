@@ -1,0 +1,86 @@
+{
+  "clients": 23972,
+  "default_rate": 0.2213,
+  "variables": 24,
+  "models": {
+    "final": {
+      "auc": 0.7866,
+      "ks": 0.4348,
+      "gini": 0.5732,
+      "pr_auc": 0.5555,
+      "brier": 0.1336,
+      "accuracy": 0.8206,
+      "auc_interval": [
+        0.7792,
+        0.7935
+      ],
+      "contradictions": {
+        "delay": {
+          "setembro": 0.0,
+          "agosto": 0.0,
+          "julho": 0.0,
+          "junho": 0.0,
+          "maio": 0.0,
+          "abril": 0.0
+        },
+        "payment": {
+          "setembro": 0.0,
+          "agosto": 0.0,
+          "julho": 0.0,
+          "junho": 0.0,
+          "maio": 0.0,
+          "abril": 0.0
+        }
+      }
+    },
+    "free": {
+      "auc": 0.7874,
+      "ks": 0.4365,
+      "gini": 0.5747,
+      "pr_auc": 0.5585,
+      "brier": 0.1333,
+      "accuracy": 0.821,
+      "auc_interval": [
+        0.7798,
+        0.7942
+      ],
+      "contradictions": {
+        "delay": {
+          "setembro": 0.0403,
+          "agosto": 0.5014,
+          "julho": 0.3873,
+          "junho": 0.4173,
+          "maio": 0.1564,
+          "abril": 0.0323
+        },
+        "payment": {
+          "setembro": 0.1426,
+          "agosto": 0.1694,
+          "julho": 0.4228,
+          "junho": 0.4526,
+          "maio": 0.2558,
+          "abril": 0.3056
+        }
+      }
+    }
+  },
+  "cost_of_coherence": {
+    "diff": -0.0007,
+    "lower": -0.0018,
+    "upper": 0.0003
+  },
+  "debt": {
+    "everyone": {
+      "clients": 23972,
+      "rate": 0.2672,
+      "auc": 0.933,
+      "auc_repeating_june": 0.8814
+    },
+    "not_yet_in_debt": {
+      "clients": 19579,
+      "rate": 0.1422,
+      "auc": 0.8869,
+      "auc_repeating_june": 0.7777
+    }
+  }
+}

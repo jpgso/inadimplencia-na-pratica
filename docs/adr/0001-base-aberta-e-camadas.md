@@ -16,7 +16,8 @@ nenhum resultado dela aparece aqui.
 2. O arquivo passa por três camadas em DuckDB. A bronze guarda o original. A silver tira 35 clientes repetidos, traduz os
    códigos e transforma as colunas mensais em uma tabela de um cliente por mês. A gold tem uma linha por cliente, com 28
    variáveis.
-3. Só entram meses anteriores ao do alvo. Um teste falha se alguma variável sozinha tiver AUC acima de 0,95.
+3. Só entram meses anteriores ao do alvo. A exploração para se alguma variável sozinha tiver AUC acima de 0,95.
+4. O download só segue se o hash SHA-256 for o do arquivo estudado.
 
 ## Consequências
 

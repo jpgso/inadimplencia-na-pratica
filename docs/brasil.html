@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR" class="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<title>Famílias no Brasil: dívida e atraso mês a mês | Inadimplência na prática</title>
+<meta name="description" content="Inadimplência, endividamento e renda comprometida das famílias brasileiras desde 2011, com séries do Banco Central e uma previsão de 12 meses que mostra o próprio erro.">
+<link rel="canonical" href="https://jpgso.github.io/inadimplencia-na-pratica/brasil.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://jpgso.github.io/inadimplencia-na-pratica/brasil.html">
+<meta property="og:title" content="O atraso das famílias brasileiras é o maior desde 2011">
+<meta property="og:description" content="Três séries do Banco Central impressas mês a mês, com a previsão dos próximos doze.">
+<meta property="og:image" content="https://jpgso.github.io/inadimplencia-na-pratica/img/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b3f94">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/formulario.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="preload" href="data/brazil.json" as="fetch" crossorigin>
+<script type="module" src="js/brazil.js"></script>
+</head>
+<body>
+<a class="skip" href="#bobina">Ir para o conteúdo</a>
+
+<header class="top">
+  <a class="brand" href="./">Inadimplência na prática</a>
+  <nav aria-label="Principal">
+    <a href="./">Clientes de um banco</a>
+    <a href="https://github.com/jpgso/inadimplencia-na-pratica">Código</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="hero-text">
+  <h1>O atraso das famílias é o maior desde 2011</h1>
+  <p class="lead">De cada R$ 100 emprestados a elas, R$ <span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span> estão atrasados há mais de 90 dias. A dívida soma <span data-ref="brasil_series.debt" data-as="pts0">50%</span> da renda de um ano. Role a página: cada linha impressa é um mês, até a previsão dos próximos doze.</p>
+  <noscript><p class="lead">A bobina precisa de JavaScript. Os números também estão no <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">relatório</a>.</p></noscript>
+</div>
+
+<section class="roll" id="bobina" aria-label="Três séries mês a mês">
+  <div class="roll-head">
+    <p id="mes">Último mês publicado</p>
+    <dl>
+      <div><dt>Atraso acima de 90 dias</dt><dd id="v-delinquency"><span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span>%</dd></div>
+      <div><dt>Dívida sobre a renda anual</dt><dd id="v-debt"><span data-ref="brasil_series.debt" data-as="dec2">50,02</span>%</dd></div>
+      <div><dt>Renda gasta com a dívida</dt><dd id="v-debt_service"><span data-ref="brasil_series.debt_service" data-as="dec2">29,02</span>%</dd></div>
+    </dl>
+  </div>
+  <div class="paper" id="papel" aria-hidden="true">
+    <div class="years"></div>
+    <div class="line" id="linha"></div>
+  </div>
+  <p class="key"><span><i></i>Mês publicado</span> <span><i class="forecast"></i>Previsão</span> <span><i class="whisker"></i>Faixa de 80%</span></p>
+  <p class="caption">As barras começam no zero, e cada coluna tem a sua escala. Não há previsão para a renda gasta com juros e parcelas.</p>
+  <details id="meses"><summary>Ver os números mês a mês</summary></details>
+</section>
+
+<section class="slip" id="regra" aria-labelledby="regra-titulo">
+  <div class="stub">
+    <h2 id="regra-titulo">Parte da alta é contábil</h2>
+    <p>Desde janeiro de 2025, uma nova regra faz a dívida atrasada ficar mais tempo no balanço dos bancos antes de ser baixada. A taxa sobe mesmo que ninguém atrase mais.</p>
+    <p>O Banco Central <a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/202509/rpm202509b6p.pdf">estimou</a> que a regra explica 0,53 dos 0,78 ponto de alta no primeiro semestre de 2025.</p>
+  </div>
+  <div class="sheet">
+    <p class="key">Alta da inadimplência no primeiro semestre de 2025. Cada traço é 0,01 ponto; o marca-texto é a parte da regra.</p>
+    <div class="strip rule-share" role="img" aria-label="53 de 78 traços marcados"></div>
+    <p class="caption">A estimativa vale para famílias e empresas juntas e vai só até junho de 2025. Não há conta oficial para o que veio depois.</p>
+  </div>
+</section>
+
+<section class="slip" id="previsao" aria-labelledby="previsao-titulo">
+  <div class="stub">
+    <h2 id="previsao-titulo">A previsão quase empata com repetir o último mês</h2>
+    <p>Para outubro de 2027, ela indica inadimplência de <span data-ref="brasil_previsao.delinquency.value.11" data-as="pts1">6,6%</span>, entre <span data-ref="brasil_previsao.delinquency.low.11" data-as="pts1">5,9%</span> e <span data-ref="brasil_previsao.delinquency.high.11" data-as="pts1">7,3%</span>. Para o endividamento, <span data-ref="brasil_previsao.debt.value.11" data-as="pts1">50,2%</span> em setembro de 2027.</p>
+    <p>Nos testes ela errou menos que a conta mais simples, que é repetir o último mês. Só que essa vantagem pode ser zero, e antes da regra de 2025 ela não aparecia.</p>
+    <p>A faixa também falha. Deveria conter 80% dos meses e conteve <span data-ref="brasil_previsao.delinquency.evaluation.coverage" data-as="pct">62%</span> na inadimplência.</p>
+  </div>
+  <div class="sheet">
+    <table class="ledger">
+      <caption>Erro médio em 12 meses, em pontos percentuais, em meses que a previsão não viu</caption>
+      <thead><tr><td></td><th scope="col">Inadimplência</th><th scope="col">Endividamento</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Previsão</th><td data-ref="brasil_previsao.delinquency.evaluation.error.model" data-as="dec2">0,34</td><td data-ref="brasil_previsao.debt.evaluation.error.model" data-as="dec2">0,48</td></tr>
+        <tr><th scope="row">Repetir o último mês</th><td data-ref="brasil_previsao.delinquency.evaluation.error.naive" data-as="dec2">0,41</td><td data-ref="brasil_previsao.debt.evaluation.error.naive" data-as="dec2">0,55</td></tr>
+        <tr><th scope="row">Vantagem da previsão</th><td data-ref="brasil_previsao.delinquency.evaluation.advantage.points" data-as="dec2">0,07</td><td data-ref="brasil_previsao.debt.evaluation.advantage.points" data-as="dec2">0,07</td></tr>
+        <tr><th scope="row">Intervalo de 95% da vantagem</th><td><span data-ref="brasil_previsao.delinquency.evaluation.advantage.interval.0" data-as="dec2">−0,01</span> a <span data-ref="brasil_previsao.delinquency.evaluation.advantage.interval.1" data-as="dec2">0,13</span></td><td><span data-ref="brasil_previsao.debt.evaluation.advantage.interval.0" data-as="dec2">−0,15</span> a <span data-ref="brasil_previsao.debt.evaluation.advantage.interval.1" data-as="dec2">0,20</span></td></tr>
+        <tr><th scope="row">Meses dentro da faixa de 80%</th><td data-ref="brasil_previsao.delinquency.evaluation.coverage" data-as="pct">62%</td><td data-ref="brasil_previsao.debt.evaluation.coverage" data-as="pct">93%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">O método foi escolhido com previsões que terminam antes de 2023 e avaliado depois disso, em <span data-ref="brasil_previsao.delinquency.evaluation.forecasts" data-as="int">35</span> previsões de 12 meses que se sobrepõem.</p>
+  </div>
+</section>
+
+<section class="slip" id="instrucoes" aria-labelledby="instrucoes-titulo">
+  <div class="stub">
+    <h2 id="instrucoes-titulo">Instruções</h2>
+  </div>
+  <div class="sheet">
+    <ul>
+      <li>Os números pontilhados abrem um comprovante, com o arquivo e o código de onde saíram.</li>
+      <li>As séries são do Banco Central: <a href="https://dadosabertos.bcb.gov.br/dataset/21084-inadimplencia-da-carteira-de-credito---pessoas-fisicas---total">21084</a> (inadimplência das pessoas físicas), <a href="https://dadosabertos.bcb.gov.br/dataset/29037-endividamento-das-familias-com-o-sistema-financeiro-nacional-em-relacao-a-renda-acumulada-dos">29037</a> (endividamento) e <a href="https://dadosabertos.bcb.gov.br/dataset/29034-comprometimento-de-renda-das-familias-com-o-servico-da-divida-com-o-sistema-financeiro-nacion">29034</a> (renda comprometida, com ajuste sazonal).</li>
+      <li>A inadimplência começa em março de 2011. “O maior desde 2011” quer dizer o maior da série.</li>
+      <li>O Banco Central revisa meses passados. Ao vivo, o erro tende a ser um pouco maior que o medido aqui.</li>
+      <li>A previsão repete padrões do passado. Ela não antecipa crise, mudança de juros nem regra nova.</li>
+      <li>Nada desta página entra nos modelos de clientes, que usam uma base de Taiwan.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>João Pedro Garcia. Código com licença MIT.</p>
+  <p>Dados: Banco Central do Brasil, <a href="https://dadosabertos.bcb.gov.br/">Portal de Dados Abertos</a>.</p>
+</footer>
+
+<p id="aviso" class="notice" role="status"></p>
+<div id="comprovante" class="receipt" role="dialog" aria-label="Comprovante" popover></div>
+
+</body>
+</html>
