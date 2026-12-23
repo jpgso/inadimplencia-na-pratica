@@ -1,0 +1,66 @@
+{
+  "clients": 23972,
+  "default_rate": 0.2213,
+  "variables": 24,
+  "models": {
+    "final": {
+      "auc": 0.7867,
+      "ks": 0.434,
+      "gini": 0.5735,
+      "pr_auc": 0.5554,
+      "brier": 0.1336,
+      "accuracy": 0.8208,
+      "auc_interval": [
+        0.7793,
+        0.7936
+      ],
+      "contradictions": {
+        "setembro": 0.0,
+        "agosto": 0.0,
+        "julho": 0.0,
+        "junho": 0.0,
+        "maio": 0.0,
+        "abril": 0.0
+      }
+    },
+    "free": {
+      "auc": 0.7874,
+      "ks": 0.4365,
+      "gini": 0.5747,
+      "pr_auc": 0.5585,
+      "brier": 0.1333,
+      "accuracy": 0.821,
+      "auc_interval": [
+        0.7798,
+        0.7942
+      ],
+      "contradictions": {
+        "setembro": 0.0403,
+        "agosto": 0.5014,
+        "julho": 0.3873,
+        "junho": 0.4173,
+        "maio": 0.1564,
+        "abril": 0.0323
+      }
+    }
+  },
+  "cost_of_coherence": {
+    "diff": -0.0006,
+    "lower": -0.0013,
+    "upper": 0.0
+  },
+  "debt": {
+    "everyone": {
+      "clients": 23972,
+      "rate": 0.2672,
+      "auc": 0.9296,
+      "auc_repeating_june": 0.8814
+    },
+    "not_yet_in_debt": {
+      "clients": 19579,
+      "rate": 0.1422,
+      "auc": 0.8797,
+      "auc_repeating_june": 0.7777
+    }
+  }
+}

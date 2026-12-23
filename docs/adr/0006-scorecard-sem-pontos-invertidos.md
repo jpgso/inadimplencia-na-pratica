@@ -1,6 +1,7 @@
 # ADR-0006: Scorecard sem pontos invertidos
 
 **Status:** aceito em 2026-12-23, antes de medir o novo Scorecard. **Decisor:** autor (corrigir), Claude (como).
+O modo de escolher as variáveis mudou no [ADR-0008](0008-modelo-coerente-e-fila.md).
 
 ## Contexto
 

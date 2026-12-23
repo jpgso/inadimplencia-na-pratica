@@ -1,246 +1,126 @@
 {
-  "metrics": {
+  "models": {
     "final": {
-      "auc": 0.7874,
-      "ks": 0.4365,
-      "gini": 0.5747,
-      "pr_auc": 0.5585,
-      "brier": 0.1333,
-      "accuracy": 0.821
+      "auc": 0.7867,
+      "ks": 0.434,
+      "gini": 0.5735,
+      "pr_auc": 0.5554,
+      "brier": 0.1336,
+      "accuracy": 0.8208,
+      "auc_interval": [
+        0.7793,
+        0.7936
+      ]
     },
     "scorecard": {
-      "auc": 0.769,
-      "ks": 0.4168,
-      "gini": 0.538,
-      "pr_auc": 0.5312,
-      "brier": 0.1852,
-      "accuracy": 0.7562
+      "auc": 0.7655,
+      "ks": 0.4124,
+      "gini": 0.5311,
+      "pr_auc": 0.5268,
+      "brier": 0.1374,
+      "accuracy": 0.8186,
+      "auc_interval": [
+        0.7577,
+        0.7731
+      ]
     },
     "scorecard_livre": {
-      "auc": 0.7713,
-      "ks": 0.42,
-      "gini": 0.5425,
-      "pr_auc": 0.5349,
-      "brier": 0.184,
-      "accuracy": 0.7566
+      "auc": 0.7708,
+      "ks": 0.4173,
+      "gini": 0.5416,
+      "pr_auc": 0.5328,
+      "brier": 0.1367,
+      "accuracy": 0.8186,
+      "auc_interval": [
+        0.7631,
+        0.7782
+      ]
+    },
+    "printed_card": {
+      "auc": 0.7649,
+      "ks": 0.4102,
+      "gini": 0.5299,
+      "pr_auc": 0.5272,
+      "brier": 0.1373,
+      "accuracy": 0.8193,
+      "auc_interval": [
+        0.7571,
+        0.7724
+      ]
     }
   },
   "h3": {
     "verdict": "confirmada",
-    "differences": {
+    "gains": {
       "scorecard": {
-        "diff": 0.0184,
-        "lower": 0.0148,
-        "upper": 0.022
+        "diff": 0.0212,
+        "lower": 0.0174,
+        "upper": 0.025
       },
       "scorecard_livre": {
-        "diff": 0.0161,
-        "lower": 0.0127,
-        "upper": 0.0195
+        "diff": 0.0159,
+        "lower": 0.0125,
+        "upper": 0.0194
       }
     },
-    "additivity_error": 4.1e-06,
+    "additivity_error": 3.8e-06,
     "stability": {
-      "mean_overlap": 0.96,
-      "min_overlap": 0.9,
-      "mean_rank_correlation": 0.9521
+      "mean_overlap": 0.85,
+      "min_overlap": 0.8,
+      "mean_rank_correlation": 0.9444
     }
-  },
-  "scorecard_table": {
-    "variables": 17,
-    "inverted": []
   },
   "importance": {
-    "status_0": {
-      "mean_abs": 0.3514,
-      "share": 0.1853
-    },
-    "late_months": {
-      "mean_abs": 0.224,
-      "share": 0.1181
-    },
-    "worst_status": {
-      "mean_abs": 0.2139,
-      "share": 0.1128
-    },
-    "credit_limit": {
-      "mean_abs": 0.2132,
-      "share": 0.1124
-    },
-    "usage_mean": {
-      "mean_abs": 0.0846,
-      "share": 0.0446
-    },
-    "usage_change": {
-      "mean_abs": 0.0784,
-      "share": 0.0413
-    },
-    "paid_share_2": {
-      "mean_abs": 0.0778,
-      "share": 0.041
-    },
-    "usage_0": {
-      "mean_abs": 0.072,
-      "share": 0.038
-    },
-    "paid_share_0": {
-      "mean_abs": 0.0714,
-      "share": 0.0377
-    },
-    "usage_1": {
-      "mean_abs": 0.068,
-      "share": 0.0359
-    },
-    "usage_4": {
-      "mean_abs": 0.053,
-      "share": 0.0279
-    },
-    "paid_share_5": {
-      "mean_abs": 0.053,
-      "share": 0.0279
-    },
-    "paid_share_1": {
-      "mean_abs": 0.0481,
-      "share": 0.0254
-    },
-    "status_1": {
-      "mean_abs": 0.0451,
-      "share": 0.0238
-    },
-    "paid_to_owed": {
-      "mean_abs": 0.0381,
-      "share": 0.0201
-    },
-    "paid_share_3": {
-      "mean_abs": 0.0367,
-      "share": 0.0193
-    },
-    "usage_5": {
-      "mean_abs": 0.0316,
-      "share": 0.0167
-    },
-    "usage_2": {
-      "mean_abs": 0.0312,
-      "share": 0.0164
-    },
-    "paid_share_4": {
-      "mean_abs": 0.0304,
-      "share": 0.0161
-    },
-    "usage_3": {
-      "mean_abs": 0.0299,
-      "share": 0.0158
-    },
-    "status_4": {
-      "mean_abs": 0.0123,
-      "share": 0.0065
-    },
-    "status_3": {
-      "mean_abs": 0.0117,
-      "share": 0.0062
-    },
-    "status_2": {
-      "mean_abs": 0.0108,
-      "share": 0.0057
-    },
-    "status_5": {
-      "mean_abs": 0.0099,
-      "share": 0.0052
-    }
+    "status_0": 0.1906,
+    "late_months": 0.1263,
+    "worst_status": 0.1152,
+    "credit_limit": 0.1127,
+    "usage_mean": 0.0413,
+    "usage_change": 0.0411,
+    "paid_share_2": 0.0383,
+    "usage_0": 0.0377,
+    "paid_share_0": 0.0345,
+    "usage_1": 0.0321,
+    "usage_4": 0.0302,
+    "paid_share_5": 0.0287,
+    "status_1": 0.0283,
+    "paid_share_1": 0.0217,
+    "paid_share_3": 0.0195,
+    "paid_to_owed": 0.0177,
+    "usage_5": 0.0173,
+    "paid_share_4": 0.0152,
+    "usage_2": 0.0148,
+    "usage_3": 0.0144,
+    "status_3": 0.0068,
+    "status_2": 0.0061,
+    "status_4": 0.0058,
+    "status_5": 0.0037
   },
-  "clients": {
-    "A": {
-      "score": 0.0556,
-      "defaulted": 0,
-      "reasons": [
-        {
-          "feature": "credit_limit",
-          "value": 300000.0,
-          "contribution": -0.3478
-        },
-        {
-          "feature": "status_0",
-          "value": 0.0,
-          "contribution": -0.333
-        },
-        {
-          "feature": "late_months",
-          "value": 0.0,
-          "contribution": -0.2182
-        },
-        {
-          "feature": "worst_status",
-          "value": 0.0,
-          "contribution": -0.218
-        },
-        {
-          "feature": "usage_0",
-          "value": 0.1168,
-          "contribution": -0.1337
-        }
-      ]
-    },
-    "B": {
-      "score": 0.3402,
-      "defaulted": 1,
-      "reasons": [
-        {
-          "feature": "worst_status",
-          "value": 2.0,
-          "contribution": 0.301
-        },
-        {
-          "feature": "late_months",
-          "value": 1.0,
-          "contribution": 0.1834
-        },
-        {
-          "feature": "status_0",
-          "value": -1.0,
-          "contribution": -0.1337
-        },
-        {
-          "feature": "paid_share_2",
-          "value": 0.0,
-          "contribution": 0.1231
-        },
-        {
-          "feature": "usage_0",
-          "value": 0.0114,
-          "contribution": 0.0832
-        }
-      ]
-    },
-    "C": {
-      "score": 0.7606,
-      "defaulted": 1,
-      "reasons": [
-        {
-          "feature": "status_0",
-          "value": 2.0,
-          "contribution": 1.1503
-        },
-        {
-          "feature": "late_months",
-          "value": 6.0,
-          "contribution": 0.5304
-        },
-        {
-          "feature": "worst_status",
-          "value": 3.0,
-          "contribution": 0.3959
-        },
-        {
-          "feature": "status_1",
-          "value": 2.0,
-          "contribution": 0.1119
-        },
-        {
-          "feature": "usage_change",
-          "value": -0.0434,
-          "contribution": 0.1069
-        }
-      ]
+  "group_importance": {
+    "september": 0.1906,
+    "delays": 0.2922,
+    "usage": 0.2287,
+    "payments": 0.1758,
+    "limit": 0.1127
+  },
+  "card": {
+    "variables": [
+      "status_0",
+      "late_months",
+      "credit_limit",
+      "paid_share_2",
+      "paid_share_3"
+    ],
+    "odds_at_zero": 0.2162,
+    "times_chosen": {
+      "status_0": 15,
+      "late_months": 15,
+      "credit_limit": 15,
+      "paid_share_2": 15,
+      "paid_share_3": 12,
+      "status_5": 1,
+      "status_4": 1,
+      "worst_status": 1
     }
   }
 }

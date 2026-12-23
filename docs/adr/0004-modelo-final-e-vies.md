@@ -1,6 +1,7 @@
 # ADR-0004: modelo final sem dados pessoais sensíveis e auditoria de viés
 
 **Status:** aceito em 2026-12-23, antes da auditoria. **Decisor:** Claude, com base no modelo do painel aprovado pelo autor.
+Complementado pelo [ADR-0008](0008-modelo-coerente-e-fila.md).
 
 ## Decisão
 
