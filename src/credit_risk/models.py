@@ -70,15 +70,14 @@ def random_forest(min_samples_leaf: int) -> Pipeline:
     return pipeline("passthrough", ordinal(), forest)
 
 
-def boosted_trees(columns=None, **params) -> XGBClassifier:
-    """XGBoost com passos pequenos. `columns` são as variáveis em que o risco só pode subir."""
-    rising = {c: 1 for c in columns} if columns else None
+def boosted_trees(directions: dict[str, int] | None = None, **params) -> XGBClassifier:
+    """XGBoost com passos pequenos. `directions` trava o sentido das variáveis (1, -1 ou 0)."""
     return XGBClassifier(
         tree_method="hist",
         learning_rate=0.05,
         subsample=0.8,
         colsample_bytree=0.5,
-        monotone_constraints=rising,
+        monotone_constraints=directions,
         **TREES,
         **params,
     )

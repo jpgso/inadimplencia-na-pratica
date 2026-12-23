@@ -63,11 +63,13 @@ def run(train: pd.DataFrame) -> dict:
         [-float("inf"), 0, 0.3, 0.8, float("inf")],
         labels=["Sem dívida", "Até 30%", "30% a 80%", "Mais de 80%"],
     )
+    two_months_late = train["status_0"] == 2
     return {
         "training_clients": len(train),
         "default_rate": round(float(y.mean()), 4),
         "by_late_months": rate_table(train["late_months"].astype(int), y),
         "by_usage": rate_table(usage, y),
+        "two_months_late_by_usage": rate_table(usage[two_months_late], y[two_months_late]),
         "single_auc": single_auc(train[list(features.FEATURE_SETS["completo"])], y),
     }
 

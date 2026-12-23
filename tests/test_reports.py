@@ -34,8 +34,9 @@ def models():
 def coherence():
     for name, label in (("free", "Sem a trava"), ("final", "Modelo final")):
         block = read_report("modelo_final")["models"][name]
-        falls = FORMATS["pct"](block["contradictions"]["agosto"])
-        yield label, dec3(block["auc"]), dec3(block["brier"]), falls
+        wrong = block["contradictions"]
+        shares = map(FORMATS["pct"], (wrong["delay"]["agosto"], wrong["payment"]["junho"]))
+        yield label, dec3(block["auc"]), dec3(block["brier"]), *shares
 
 
 def queues():
@@ -67,6 +68,7 @@ REPORT = TEXTS["reports/README.md"]
 FINAL_GAP = "vies.scenarios.final.{}.equalized_odds"
 SAME = "vies.same_volume.{}.{}.equalized_odds.value|points"
 BACKTEST = "brasil_previsao.{}.evaluation.{}|dec2"
+TWO_MONTHS_LATE = "exploracao.two_months_late_by_usage.{}.default_rate|pct"
 QUOTES = {
     "README.md": [
         "AUC de {benchmark.models.xgboost__completo.auc|dec3} contra "
@@ -96,6 +98,8 @@ QUOTES = {
         "{explicacoes.h3.gains.scorecard_livre.diff|dec3} "
         "({explicacoes.h3.gains.scorecard_livre.lower|dec3} a "
         "{explicacoes.h3.gains.scorecard_livre.upper|dec3})",
+        f"não pagaram {{{TWO_MONTHS_LATE.format('30% a 80%')}}} dos que usavam de 30% a 80% do "
+        f"limite e {{{TWO_MONTHS_LATE.format('Mais de 80%')}}} dos que usavam mais",
         "se repetem em {explicacoes.h3.stability.mean_overlap|pct}",
         "A AUC é de {modelo_final.debt.everyone.auc|dec3}, mas repetir o uso de junho já dá "
         "{modelo_final.debt.everyone.auc_repeating_june|dec3}. Entre os "

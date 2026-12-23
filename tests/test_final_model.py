@@ -25,17 +25,33 @@ def test_one_more_month_late_updates_the_summary_columns(gold):
     pd.testing.assert_frame_equal(worse[untouched], X[untouched])
 
 
-def test_every_measure_of_delay_can_only_raise_the_chance():
-    locked = {c for c in final_model.COLUMNS if features.measures_delay(c)}
-    assert locked == {*(f"status_{i}" for i in range(6)), "late_months", "worst_status"}
+def test_paying_more_updates_the_share_of_the_debt_paid(gold):
+    X = gold[final_model.COLUMNS]
+    more = final_model.pay_more(X, lag=2)
+    assert more["paid_share_2"].to_numpy() == pytest.approx(X["paid_share_2"] + 0.1)
+    # A mesma conta do SQL: pagamento médio sobre dívida média, até 1.
+    paid = more[[f"paid_share_{i}" for i in range(6)]].mean(axis=1)
+    owed = more[[f"usage_{i}" for i in range(6)]].clip(lower=0).mean(axis=1)
+    expected = (paid / owed.where(owed > 0)).clip(upper=1).fillna(1)
+    assert more["paid_to_owed"].to_numpy() == pytest.approx(expected)
+    untouched = [c for c in X if c not in ("paid_share_2", "paid_to_owed")]
+    pd.testing.assert_frame_equal(more[untouched], X[untouched])
 
 
-def test_the_chance_never_falls_when_a_delay_gets_worse(fitted, gold):
+def test_delays_can_only_raise_the_chance_and_payments_only_lower_it():
+    rules = final_model.build(final_model.COLUMNS).get_params()["monotone_constraints"]
+    ways = {way: {c for c in rules if rules[c] == way} for way in (1, -1)}
+    assert ways[1] == {*(f"status_{i}" for i in range(6)), "late_months", "worst_status"}
+    assert ways[-1] == {*(f"paid_share_{i}" for i in range(6)), "paid_to_owed"}
+
+
+@pytest.mark.parametrize("change", ["delay", "payment"])
+def test_the_chance_never_goes_the_wrong_way(fitted, change):
     model, X, y = fitted
-    assert set(final_model.contradictions(model, X).values()) == {0}
+    assert set(final_model.contradictions(model, X)[change].values()) == {0}
     # A checagem enxerga o defeito: o modelo sem a trava cai nela.
     free = final_model.build(final_model.COLUMNS, coherent=False).fit(X, y)
-    assert max(final_model.contradictions(free, X).values()) > 0
+    assert max(final_model.contradictions(free, X)[change].values()) > 0
 
 
 def test_debt_scores_come_from_models_that_did_not_see_the_client(warehouse, monkeypatch):
@@ -54,7 +70,7 @@ def test_debt_scores_come_from_models_that_did_not_see_the_client(warehouse, mon
             assert not set(X.index) & trained[-1]
             return np.column_stack([X["usage_0"], X["usage_0"]])
 
-    monkeypatch.setattr(final_model, "build", lambda columns: Spy())
+    monkeypatch.setattr(final_model, "build", lambda columns, coherent: coherent or Spy())
     scores = final_model.debt_scores(past, today)
     assert len(trained) == 5
     pd.testing.assert_series_equal(scores["september"], past["usage_0"], check_names=False)

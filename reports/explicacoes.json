@@ -1,15 +1,15 @@
 {
   "models": {
     "final": {
-      "auc": 0.7867,
-      "ks": 0.434,
-      "gini": 0.5735,
-      "pr_auc": 0.5554,
+      "auc": 0.7866,
+      "ks": 0.4348,
+      "gini": 0.5732,
+      "pr_auc": 0.5555,
       "brier": 0.1336,
-      "accuracy": 0.8208,
+      "accuracy": 0.8206,
       "auc_interval": [
-        0.7793,
-        0.7936
+        0.7792,
+        0.7935
       ]
     },
     "scorecard": {
@@ -53,55 +53,55 @@
     "verdict": "confirmada",
     "gains": {
       "scorecard": {
-        "diff": 0.0212,
-        "lower": 0.0174,
-        "upper": 0.025
+        "diff": 0.0211,
+        "lower": 0.0172,
+        "upper": 0.0249
       },
       "scorecard_livre": {
-        "diff": 0.0159,
-        "lower": 0.0125,
-        "upper": 0.0194
+        "diff": 0.0158,
+        "lower": 0.0124,
+        "upper": 0.0193
       }
     },
-    "additivity_error": 3.8e-06,
+    "additivity_error": 4.1e-06,
     "stability": {
-      "mean_overlap": 0.85,
+      "mean_overlap": 0.9,
       "min_overlap": 0.8,
-      "mean_rank_correlation": 0.9444
+      "mean_rank_correlation": 0.9437
     }
   },
   "importance": {
-    "status_0": 0.1906,
-    "late_months": 0.1263,
-    "worst_status": 0.1152,
-    "credit_limit": 0.1127,
-    "usage_mean": 0.0413,
-    "usage_change": 0.0411,
-    "paid_share_2": 0.0383,
-    "usage_0": 0.0377,
-    "paid_share_0": 0.0345,
-    "usage_1": 0.0321,
-    "usage_4": 0.0302,
-    "paid_share_5": 0.0287,
-    "status_1": 0.0283,
-    "paid_share_1": 0.0217,
-    "paid_share_3": 0.0195,
-    "paid_to_owed": 0.0177,
-    "usage_5": 0.0173,
-    "paid_share_4": 0.0152,
-    "usage_2": 0.0148,
-    "usage_3": 0.0144,
-    "status_3": 0.0068,
-    "status_2": 0.0061,
-    "status_4": 0.0058,
-    "status_5": 0.0037
+    "status_0": 0.1785,
+    "late_months": 0.1199,
+    "worst_status": 0.1123,
+    "credit_limit": 0.1097,
+    "usage_change": 0.0449,
+    "usage_mean": 0.0432,
+    "usage_0": 0.0411,
+    "paid_share_2": 0.0405,
+    "paid_share_0": 0.0379,
+    "usage_1": 0.033,
+    "usage_4": 0.0304,
+    "paid_share_5": 0.0285,
+    "status_1": 0.0258,
+    "paid_share_1": 0.024,
+    "usage_5": 0.0201,
+    "paid_to_owed": 0.0198,
+    "paid_share_3": 0.0188,
+    "usage_3": 0.0178,
+    "usage_2": 0.0161,
+    "paid_share_4": 0.016,
+    "status_4": 0.0072,
+    "status_3": 0.0058,
+    "status_2": 0.005,
+    "status_5": 0.0038
   },
   "group_importance": {
-    "september": 0.1906,
-    "delays": 0.2922,
-    "usage": 0.2287,
-    "payments": 0.1758,
-    "limit": 0.1127
+    "september": 0.1785,
+    "delays": 0.2797,
+    "usage": 0.2467,
+    "payments": 0.1854,
+    "limit": 0.1097
   },
   "card": {
     "variables": [

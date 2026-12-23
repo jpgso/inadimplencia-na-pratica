@@ -37,17 +37,15 @@ FEATURE_SETS: dict[str, tuple[str, ...]] = {
 MONTHS = ("setembro", "agosto", "julho", "junho", "maio", "abril")
 # Os assuntos em que o extrato do cliente junta as 24 variáveis do modelo final.
 GROUPS = ("september", "delays", "usage", "payments", "limit")
-
-
-def measures_delay(column: str) -> bool:
-    """Variáveis que crescem quando o cliente atrasa mais: nelas o risco nunca pode cair."""
-    return column.startswith("status") or column in ("late_months", "worst_status")
+# Quando a variável cresce, a chance de não pagar só pode subir (1) ou só pode cair (-1). Uso e
+# tamanho do limite ficam livres: neles, a relação dos dados não é reta (ADR-0008).
+DIRECTION = {"september": 1, "delays": 1, "payments": -1}
 
 
 def group(column: str) -> str:
     if column == "status_0":
         return "september"
-    if measures_delay(column):
+    if column.startswith("status") or column in ("late_months", "worst_status"):
         return "delays"
     if column.startswith("usage"):
         return "usage"

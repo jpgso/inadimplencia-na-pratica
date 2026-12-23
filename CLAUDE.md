@@ -11,8 +11,8 @@ Projeto de portfólio que testa com dados abertos as hipóteses do TCC do autor.
 - Pré-processamento dentro do `Pipeline`, ajustado só no treino. Pesos de classe, sem reamostragem.
 - Acurácia só com o aviso de que a base é desbalanceada.
 - Nada sobre o Brasil a partir da base de Taiwan.
-- O modelo final não usa gênero, idade, escolaridade nem estado civil, e a chance nunca cai quando um atraso piora
-  (ADR-0004 e ADR-0008).
+- O modelo final não usa gênero, idade, escolaridade nem estado civil. A chance nunca cai quando um atraso piora nem sobe
+  quando um pagamento aumenta (ADR-0004 e ADR-0008).
 - `docs/data/` é gerado por `uv run just pagina`. O HTML não é gerado: cada número traz `data-ref` com o campo de `reports/`, e
   os testes apontam o que ficou velho. As contas do navegador têm de bater com as do Python (ADR-0009).
 

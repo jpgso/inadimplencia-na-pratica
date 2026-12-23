@@ -38,6 +38,7 @@ SOURCES = {  # a versão e o módulo que gravaram cada relatório citado pela p�
     "brasil_previsao": ("main", "forecast"),
     "brasil_series": ("main", "bcb"),
     "decisao": ("main", "decision"),
+    "exploracao": ("main", "explore"),
     "modelo_final": ("main", "final_model"),
     "teste_unico": ("d862af5", "cards_model"),  # o teste foi aberto uma vez, por código já trocado
     "vies": ("main", "fairness"),

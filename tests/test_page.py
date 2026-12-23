@@ -102,11 +102,14 @@ CLAIMS = {
     ),
     "Confirmada, depois de uma correção": read_report("explicacoes")["h3"]["verdict"]
     == "confirmada",
+    "Depois da correção, nenhum": not any(
+        share
+        for months in FINAL["models"]["final"]["contradictions"].values()
+        for share in months.values()
+    ),
     "As 250 árvores do modelo": final_model.PARAMS["n_estimators"] == 250,
-    "uma diferença que pode ser zero": (
-        BIAS["scenarios"]["com_todos"]["auc_minus_final"]["lower"]
-        < 0
-        < BIAS["scenarios"]["com_todos"]["auc_minus_final"]["upper"]
+    "É pouco para justificar usá-los": (
+        BIAS["scenarios"]["com_todos"]["auc_minus_final"]["upper"] < 0.005
     ),
     "o alerta erra mais com homens, jovens e pessoas de 50 anos ou mais": (
         ERRORS["Homens"] > ERRORS["Mulheres"]

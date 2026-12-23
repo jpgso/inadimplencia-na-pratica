@@ -1567,6 +1567,7 @@ footer p + p {
   }
 
   .coupon .meters {
+    gap: 1.25rem;
     margin-top: 0.4rem;
   }
 

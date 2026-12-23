@@ -110,6 +110,15 @@ def test_leak_alarm_sees_a_variable_made_from_the_target(gold):
     assert strongest == "leak" and area > explore.LEAK
 
 
+def test_the_rate_by_usage_of_who_is_two_months_late(gold):
+    late = gold[gold["status_0"] == 2]
+    high = late.loc[late["usage_0"] > 0.8, features.TARGET]
+    assert explore.run(gold)["two_months_late_by_usage"]["Mais de 80%"] == {
+        "clients": len(high),
+        "default_rate": round(high.mean(), 4),
+    }
+
+
 def test_saved_layers_come_back_the_same(warehouse, tmp_path):
     rows = data.save(warehouse, tmp_path)
     assert rows["gold.default_risk"] == 400 and rows["silver.months"] == 2400

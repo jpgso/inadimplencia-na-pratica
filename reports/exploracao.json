@@ -58,6 +58,20 @@
       "default_rate": 0.2642
     }
   },
+  "two_months_late_by_usage": {
+    "Até 30%": {
+      "clients": 465,
+      "default_rate": 0.6559
+    },
+    "30% a 80%": {
+      "clients": 766,
+      "default_rate": 0.7507
+    },
+    "Mais de 80%": {
+      "clients": 912,
+      "default_rate": 0.6645
+    }
+  },
   "single_auc": {
     "late_months": 0.7279,
     "worst_status": 0.7092,

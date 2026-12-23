@@ -42,21 +42,24 @@ setembro: de 0,015 a 0,053, e 0,018 no XGBoost.
 
 ## H3: modelo final e explicações
 
-É um XGBoost sem gênero, idade, escolaridade e estado civil, em que a chance não cai quando um atraso piora
-([ADR-0008](../docs/adr/0008-modelo-coerente-e-fila.md), [`modelo_final.json`](modelo_final.json),
+É um XGBoost sem gênero, idade, escolaridade e estado civil, em que a chance não cai quando um atraso piora nem
+sobe quando um pagamento aumenta ([ADR-0008](../docs/adr/0008-modelo-coerente-e-fila.md), [`modelo_final.json`](modelo_final.json),
 [`explicacoes.json`](explicacoes.json)).
 
-| | AUC | Brier | Clientes atrasados em agosto cuja chance cai se o atraso piora |
-| --- | --- | --- | --- |
-| Sem a trava | 0,787 | 0,133 | 50% |
-| Modelo final | 0,787 | 0,134 | 0% |
+| | AUC | Brier | Atrasados em agosto: a chance cai se o atraso piora | Devedores em junho: a chance sobe se pagam mais |
+| --- | --- | --- | --- | --- |
+| Sem a trava | 0,787 | 0,133 | 50% | 45% |
+| Modelo final | 0,787 | 0,134 | 0% | 0% |
 
-**Confirmada pela regra.** O modelo final supera o Scorecard em 0,021 e o de 24 variáveis em 0,016 (0,013 a 0,019). As parcelas somam a
-saída do modelo com erro de 0,000004, e as dez variáveis mais importantes se repetem em 85% entre os cinco treinos. Nenhuma pessoa testou se
+A fatura ficou livre. Entre os clientes com dois meses de atraso, não pagaram 75% dos que usavam de 30% a 80% do limite e 66% dos que
+usavam mais, então uma fatura maior muitas vezes baixa a chance.
+
+**Confirmada pela regra.** O modelo final supera o Scorecard em 0,021 e o de 24 variáveis em 0,016 (0,012 a 0,019). As parcelas somam a
+saída do modelo com erro de 0,000004, e as dez variáveis mais importantes se repetem em 90% entre os cinco treinos. Nenhuma pessoa testou se
 as explicações se entendem. A configuração do XGBoost foi escolhida nestes mesmos clientes, o que pode inflar um pouco a vantagem.
 
-**Endividamento.** Outro modelo estima quem usará 80% ou mais do limite três meses depois. A AUC é de 0,930, mas repetir o uso de junho já
-dá 0,881. Entre os 19.579 clientes ainda abaixo desse nível, são 0,880 contra 0,778.
+**Endividamento.** Outro modelo estima quem usará 80% ou mais do limite três meses depois. A AUC é de 0,933, mas repetir o uso de junho já
+dá 0,881. Entre os 19.579 clientes ainda abaixo desse nível, são 0,887 contra 0,778.
 
 ## Quem procurar primeiro
 
@@ -67,11 +70,11 @@ O que se alcança falando com 20% dos clientes ([`decisao.json`](decisao.json)):
 | Sorteio | 22,5% | 20,3% | 20,0% |
 | Maior fatura | 19,6% | 17,7% | 63,7% |
 | Maior atraso em setembro | 54,2% | 49,0% | 55,4% |
-| Chance do modelo | 57,4% | 51,9% | 54,6% |
+| Chance do modelo | 57,6% | 52,1% | 54,7% |
 | Taxa do atraso × fatura | 34,1% | 30,8% | 74,6% |
-| Chance do modelo × fatura | 39,6% | 35,8% | 77,3% |
+| Chance do modelo × fatura | 39,6% | 35,8% | 77,4% |
 
-A quinta linha usa só quatro taxas, uma por atraso. Em dinheiro, o modelo acrescenta 2,7 pontos a ela (1,5 a 3,7).
+A quinta linha usa só quatro taxas, uma por atraso. Em dinheiro, o modelo acrescenta 2,8 pontos a ela (1,5 a 3,8).
 
 ## Viés
 
@@ -79,21 +82,21 @@ O alerta vai para os 20% de maior chance ([`vies.json`](vies.json)).
 
 | Grupo | Clientes | Não pagaram | Chance prevista | Alerta errado | Alerta certo |
 | --- | --- | --- | --- | --- | --- |
-| Mulheres | 14.430 | 20,8% | 21,3% | 10,2% | 50,0% |
-| Homens | 9.542 | 24,1% | 23,4% | 12,1% | 54,1% |
-| Até 29 anos | 7.676 | 23,2% | 23,7% | 12,3% | 55,2% |
-| 30 a 39 | 9.018 | 20,1% | 20,4% | 9,8% | 48,2% |
-| 40 a 49 | 5.158 | 22,8% | 21,7% | 10,1% | 51,2% |
-| 50 ou mais | 2.120 | 25,1% | 24,4% | 13,5% | 53,9% |
+| Mulheres | 14.430 | 20,8% | 21,3% | 10,1% | 50,0% |
+| Homens | 9.542 | 24,1% | 23,4% | 12,2% | 54,7% |
+| Até 29 anos | 7.676 | 23,2% | 23,7% | 12,3% | 55,1% |
+| 30 a 39 | 9.018 | 20,1% | 20,4% | 9,7% | 48,5% |
+| 40 a 49 | 5.158 | 22,8% | 21,8% | 10,0% | 51,9% |
+| 50 ou mais | 2.120 | 25,1% | 24,4% | 13,7% | 53,9% |
 
 O alerta errado é medido entre quem pagou, e o certo, entre quem não pagou.
 
-- A maior diferença entre os gêneros é de 4,1 pontos (1,9 a 6,7). Entre as idades é de 7,0 (4,4 a 11,0), acima dos 5 que o
+- A maior diferença entre os gêneros é de 4,7 pontos (2,3 a 7,3). Entre as idades é de 6,6 (4,4 a 10,6), acima dos 5 que o
   [ADR-0004](../docs/adr/0004-modelo-final-e-vies.md) marcou para discussão.
-- Com os quatro dados pessoais, a AUC mudaria em 0,0008 (−0,0004 a 0,0019), e a diferença entre os gêneros subiria para 6,0.
+- Com os quatro dados pessoais, a AUC mudaria em 0,0013 (0,0001 a 0,0024), e a diferença entre os gêneros subiria para 6,4.
 - Sem eles, as outras variáveis ainda adivinham o gênero com AUC de 0,605.
-- Treinar para aproximar os erros, com o mesmo número de alertas, baixa a diferença entre os gêneros de 3,6 para 1,8 e a das idades de 6,9
-  para 4,4. O acerto vai de 49,6% para 48,6%. O método empata milhares de clientes na mesma nota, então não serve para ordenar a fila.
+- Treinar para aproximar os erros, com o mesmo número de alertas, baixa a diferença entre os gêneros de 3,8 para 2,0 e a das idades de 6,3
+  para 4,4. O acerto vai de 51,1% para 49,7%. O método empata milhares de clientes na mesma nota, então não serve para ordenar a fila.
 
 ## Famílias no Brasil
 

@@ -28,11 +28,11 @@
     },
     "chance": {
       "clients": 4794,
-      "defaulters": 2751,
-      "good_payers": 2043,
-      "precision": 0.5738,
-      "recall": 0.5187,
-      "money": 0.5456
+      "defaulters": 2763,
+      "good_payers": 2031,
+      "precision": 0.5763,
+      "recall": 0.5209,
+      "money": 0.5473
     },
     "rule_expected": {
       "clients": 4794,
@@ -44,16 +44,16 @@
     },
     "expected": {
       "clients": 4794,
-      "defaulters": 1900,
-      "good_payers": 2894,
-      "precision": 0.3963,
-      "recall": 0.3582,
-      "money": 0.7732
+      "defaulters": 1899,
+      "good_payers": 2895,
+      "precision": 0.3961,
+      "recall": 0.358,
+      "money": 0.7737
     }
   },
   "model_over_rule": {
-    "diff": 0.0271,
-    "lower": 0.0153,
-    "upper": 0.0369
+    "diff": 0.0277,
+    "lower": 0.0149,
+    "upper": 0.0378
   }
 }
