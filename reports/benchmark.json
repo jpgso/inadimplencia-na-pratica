@@ -89,15 +89,15 @@
       }
     },
     "scorecard__cadastral_ultimo_mes": {
-      "auc": 0.7486,
+      "auc": 0.7487,
       "ks": 0.3831,
-      "gini": 0.4972,
+      "gini": 0.4973,
       "pr_auc": 0.5055,
       "brier": 0.1908,
-      "accuracy": 0.7788,
+      "accuracy": 0.7787,
       "auc_interval": [
         0.7404,
-        0.7564
+        0.7565
       ],
       "configs": {
         "{\"max_variables\": 15}": 15
@@ -166,15 +166,15 @@
       }
     },
     "scorecard__completo": {
-      "auc": 0.7713,
-      "ks": 0.4191,
-      "gini": 0.5426,
-      "pr_auc": 0.5346,
-      "brier": 0.184,
-      "accuracy": 0.7564,
+      "auc": 0.769,
+      "ks": 0.4171,
+      "gini": 0.538,
+      "pr_auc": 0.5309,
+      "brier": 0.1852,
+      "accuracy": 0.7562,
       "auc_interval": [
-        0.7638,
-        0.7784
+        0.7613,
+        0.7764
       ],
       "configs": {
         "{\"max_variables\": 30}": 15
@@ -241,15 +241,30 @@
         "{\"alpha\": 0.01, \"hidden_layer_sizes\": [128, 64]}": 11,
         "{\"alpha\": 0.01, \"hidden_layer_sizes\": [64]}": 4
       }
+    },
+    "scorecard_livre__completo": {
+      "auc": 0.7713,
+      "ks": 0.4191,
+      "gini": 0.5426,
+      "pr_auc": 0.5346,
+      "brier": 0.184,
+      "accuracy": 0.7564,
+      "auc_interval": [
+        0.7638,
+        0.7784
+      ],
+      "configs": {
+        "{\"max_variables\": 30}": 15
+      }
     }
   },
   "h1": {
     "verdict": "confirmada",
     "differences": {
       "random_forest - scorecard": {
-        "diff": 0.0152,
-        "lower": 0.0119,
-        "upper": 0.0187
+        "diff": 0.0175,
+        "lower": 0.014,
+        "upper": 0.0212
       },
       "random_forest - logistic": {
         "diff": 0.026,
@@ -257,9 +272,9 @@
         "upper": 0.0303
       },
       "xgboost - scorecard": {
-        "diff": 0.0159,
-        "lower": 0.0127,
-        "upper": 0.019
+        "diff": 0.0181,
+        "lower": 0.0147,
+        "upper": 0.0215
       },
       "xgboost - logistic": {
         "diff": 0.0267,
@@ -267,25 +282,35 @@
         "upper": 0.0304
       },
       "mlp - scorecard": {
-        "diff": 0.0055,
-        "lower": 0.0017,
-        "upper": 0.0094
+        "diff": 0.0078,
+        "lower": 0.0036,
+        "upper": 0.0118
       },
       "mlp - logistic": {
         "diff": 0.0163,
         "lower": 0.013,
         "upper": 0.0196
       }
+    },
+    "against_free_scorecard": {
+      "diff": 0.0159,
+      "lower": 0.0127,
+      "upper": 0.019
+    },
+    "cost_of_sign_rule": {
+      "diff": 0.0023,
+      "lower": 0.0012,
+      "upper": 0.0033
     }
   },
   "h2": {
     "verdict": "confirmada",
     "behavior_over_registration": {
       "scorecard": {
-        "diff": 0.1542,
-        "lower": 0.1452,
-        "upper": 0.1628,
-        "relative_gini": 1.3176
+        "diff": 0.152,
+        "lower": 0.1429,
+        "upper": 0.1607,
+        "relative_gini": 1.2982
       },
       "logistic": {
         "diff": 0.1365,
@@ -315,10 +340,10 @@
     "history_verdict": "confirmada",
     "history_over_last_month": {
       "scorecard": {
-        "diff": 0.0227,
-        "lower": 0.0186,
-        "upper": 0.0268,
-        "relative_gini": 0.0913
+        "diff": 0.0204,
+        "lower": 0.0166,
+        "upper": 0.0242,
+        "relative_gini": 0.0819
       },
       "logistic": {
         "diff": 0.044,

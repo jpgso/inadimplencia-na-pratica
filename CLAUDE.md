@@ -12,6 +12,8 @@ Projeto de portfólio que testa com dados abertos as hipóteses do TCC do autor.
 - Acurácia só com o aviso de que a base é desbalanceada.
 - Nada sobre o Brasil a partir da base de Taiwan.
 - O modelo final não usa gênero, idade, escolaridade nem estado civil (ADR-0004).
+- `docs/*.html` e `docs/dados/` são gerados: rode `uv run just pagina` depois de mudar resultados ou textos do painel. A conta
+  das perdas existe em `losses.py` e em `docs/assets/conta.js`: mude as duas (ADR-0007).
 
 ## Comandos
 

@@ -14,6 +14,14 @@ setup:
 painel:
     uv run streamlit run app/painel.py --browser.gatherUsageStats false
 
+# Gera a versão do painel para o GitHub Pages, em docs/
+pagina:
+    uv run python -m credit_risk.site
+
+# Abre a página gerada em http://localhost:8000
+ver-pagina:
+    uv run python -m http.server 8000 --directory docs
+
 # Roda os testes
 test:
     uv run pytest

@@ -23,7 +23,8 @@ Três clientes, escolhidos por regra (os mais perto dos pontos de 10%, 80% e 97%
 
 ## H3: modelo complexo com explicação equilibra precisão e transparência? Confirmada, pela regra
 
-- **Precisão:** AUC de 0,787, contra 0,771 do Scorecard com as mesmas 24 variáveis. A diferença é 0,016 (0,013 a 0,020).
+- **Precisão:** AUC de 0,787, contra 0,769 do Scorecard que parte das mesmas 24 variáveis. A diferença é 0,018 (0,015 a
+  0,022). Contra a primeira versão do Scorecard, mais precisa e menos clara, é 0,016 (0,013 a 0,020).
 - **Explicação exata:** a soma das contribuições reproduz a saída do modelo, com erro de 0,000004.
 - **Explicação estável:** as dez variáveis mais importantes se repetem em 96% entre os cinco treinos.
 
@@ -33,12 +34,14 @@ As duas medidas têm ressalvas. Os cinco treinos dividem 75% das linhas e a mesm
 final foi escolhido entre quatro candidatos nesses mesmos clientes, enquanto o Scorecard passou por validação aninhada. O
 segundo colocado ficou a 0,0004 de AUC, então a vantagem é mínima.
 
-**O Scorecard também não é transparente de graça.** Ele usou as 24 variáveis, e em 6 delas os pontos saíram ao contrário. O caso
-mais grave é o de meses com atraso: quem nunca atrasou ganha 4 pontos, e quem atrasou quatro meses ou mais ganha 59, embora
-pague muito menos. Outras variáveis de atraso compensam, e a nota final continua ordenando bem, mas ninguém defenderia essa
-tabela diante de um cliente. Isso acontece quando variáveis parecidas entram juntas. Um banco cortaria variáveis até a tabela
-fazer sentido, com alguma perda de AUC. A tabela está em [`scorecard_pontos.csv`](scorecard_pontos.csv). Essa conferência foi
-feita depois dos resultados e não entrou na regra.
+**O Scorecard também não é transparente de graça.** A primeira versão usava as 24 variáveis, e em 6 delas os pontos saíam ao
+contrário: quem nunca atrasou ganhava 4 pontos, e quem atrasou quatro meses ou mais ganhava 59. Isso acontece quando variáveis
+parecidas entram juntas e uma compensa a outra. Agora sai toda variável cujo sinal contradiz os dados
+([ADR-0006](../docs/adr/0006-scorecard-sem-pontos-invertidos.md)). Sobraram 17, nenhuma invertida, com 0,002 a menos de AUC. Por
+exemplo, quem estava em dia em setembro ganha 38 pontos, e quem tinha dois meses de atraso ou mais perde 7.
+
+A tabela está em [`scorecard_pontos.csv`](scorecard_pontos.csv). Dezessete variáveis ainda são muitas para um analista conferir à
+mão, e várias mudam a nota em só 2 ou 3 pontos.
 
 ## O alerta atinge os grupos de forma parecida?
 

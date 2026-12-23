@@ -3,9 +3,11 @@
 import json
 import re
 
+import pandas as pd
 import pytest
 
 from credit_risk import PROJECT_ROOT, REPORTS_DIR
+from credit_risk.explain import inverted_variables
 from credit_risk.fairness import SCENARIO_LABELS
 from credit_risk.figures import MODEL_LABELS, decimal
 from credit_risk.models import MODEL_NAMES
@@ -77,3 +79,18 @@ def test_readme_verdicts_match():
     assert rows[3].startswith("Confirmado o ganho")
     test_auc = load("cartoes_resultados")["tasks"]["default"]["metrics"]["auc"]
     assert f"a AUC foi {three(test_auc)}" in text
+
+
+def test_published_scorecard_has_no_inverted_points():
+    points = pd.read_csv(REPORTS_DIR / "scorecard_pontos.csv")
+    table = load("explicacoes")["scorecard_table"]
+    assert inverted_variables(points) == table["inverted"] == []
+    assert points["variable"].nunique() == table["variables"] == 17
+
+
+def test_hypotheses_hold_against_both_scorecards():
+    text = (REPORTS_DIR / "hipoteses.md").read_text(encoding="utf-8")
+    bench = load("benchmark")["h1"]
+    for diff in (bench["differences"]["xgboost - scorecard"], bench["against_free_scorecard"]):
+        assert diff["diff"] >= 0.01 and diff["lower"] > 0
+        assert f"({three(diff['lower'])} a {three(diff['upper'])})" in text

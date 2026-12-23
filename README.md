@@ -9,7 +9,7 @@ com dados abertos, três hipóteses do meu TCC sobre risco de crédito.
 
 | Hipótese do TCC | Resposta | O que sustenta |
 | --- | --- | --- |
-| Machine learning supera Scorecard e Regressão Logística | Confirmada | O XGBoost tem AUC de 0,787, contra 0,771 e 0,761. O ganho é consistente, mas pequeno |
+| Machine learning supera Scorecard e Regressão Logística | Confirmada | O XGBoost tem AUC de 0,787, contra 0,769 e 0,761. O ganho é consistente, mas pequeno |
 | Variáveis de comportamento aumentam a precisão em até 15% | Confirmado o ganho; o "15%" não pôde ser testado | A AUC sobe de 0,627 para 0,787, mas o cadastro desta base é pobre demais para uma comparação justa |
 | Um modelo complexo com explicações equilibra precisão e transparência | Confirmada, por uma regra técnica | A explicação reproduz o modelo e se repete entre treinos. Não foi testada com pessoas |
 
@@ -26,6 +26,10 @@ pagaram, contra 22% da carteira. Metade dos que não pagaram escapou do alerta.
 4. [Painel](reports/painel.md): famílias no Brasil, clientes em risco, perdas e simulador.
 
 ## Rodar
+
+O painel tem duas versões com os mesmos números: a página estática em `docs/`, feita para o GitHub Pages
+(`uv run just ver-pagina` abre no seu computador), e o
+app em Streamlit, que também traz o simulador.
 
 É preciso ter o [uv](https://docs.astral.sh/uv/). Não precisa de conta, senha nem download manual.
 
@@ -57,7 +61,9 @@ As decisões, com os motivos, estão em [`docs/adr`](docs/adr).
   entre a validação e o teste.
 - É um estudo. Não serve para decidir crédito de ninguém.
 
-## Fontes
+## Licença e fontes
+
+O código usa a licença [MIT](LICENSE). Os dados, a fonte e as bibliotecas de gráfico mantêm as licenças de origem.
 
 - Yeh, I. (2009). *Default of Credit Card Clients*. UCI Machine Learning Repository.
   [doi.org/10.24432/C55S3H](https://doi.org/10.24432/C55S3H). Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

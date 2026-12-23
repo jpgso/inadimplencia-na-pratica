@@ -16,7 +16,7 @@ modelo que não o viu. São 5 partes, sorteadas 3 vezes, e a configuração de c
 | XGBoost | 0,787 (0,780 a 0,794) | 0,432 | 0,574 | 0,558 |
 | Random Forest | 0,787 (0,779 a 0,793) | 0,434 | 0,573 | 0,556 |
 | Rede neural | 0,777 (0,769 a 0,784) | 0,423 | 0,554 | 0,541 |
-| Scorecard | 0,771 (0,764 a 0,778) | 0,419 | 0,543 | 0,535 |
+| Scorecard | 0,769 (0,761 a 0,776) | 0,417 | 0,538 | 0,531 |
 | Regressão Logística | 0,761 (0,753 a 0,768) | 0,413 | 0,521 | 0,503 |
 
 Acurácia do XGBoost: 75,5%, abaixo dos 77,9% de quem chuta "todos pagam". Isso não é defeito: os pesos de classe fazem o
@@ -25,13 +25,17 @@ destes cinco modelos não mede calibração e fica só no JSON.
 
 ## H1: machine learning supera Scorecard e Regressão Logística? Confirmada
 
-O XGBoost fica 0,016 de AUC acima do Scorecard (0,013 a 0,019) e 0,027 acima da Regressão Logística (0,023 a 0,030). As duas
+O XGBoost fica 0,018 de AUC acima do Scorecard (0,015 a 0,022) e 0,027 acima da Regressão Logística (0,023 a 0,030). As duas
 diferenças passam do mínimo de 0,01 combinado antes.
+
+**O Scorecard mudou depois dos resultados.** A primeira versão tinha pontos invertidos em 6 variáveis, e a atual não aceita isso
+([ADR-0006](../docs/adr/0006-scorecard-sem-pontos-invertidos.md)). A correção custou 0,002 de AUC. Como um rival mais fraco facilita
+a hipótese, ela só vale se passar também contra a versão antiga, que tinha 0,771: a diferença é 0,016 (0,013 a 0,019), e passa.
 
 O que diminui o entusiasmo:
 
 - A Random Forest empata na prática. O ganho é dos modelos de árvores, não de um algoritmo.
-- A rede neural supera o Scorecard em só 0,006.
+- A rede neural supera o Scorecard em só 0,008.
 - O ganho sobre o Scorecard é pequeno perto do que o histórico traz, como mostra a H2.
 
 ## H2: variáveis comportamentais aumentam a precisão? Confirmada, sem julgar os 15%

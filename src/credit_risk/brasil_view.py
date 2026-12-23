@@ -26,7 +26,7 @@ RULE_EFFECT_PP, RULE_RISE_PP = 0.53, 0.78
 
 SOURCE_NOTE = (
     "Esta página usa só séries públicas do Banco Central. Elas descrevem o país inteiro e não "
-    "identificam clientes. O modelo de crédito do simulador não entra aqui."
+    "identificam clientes. Nenhum modelo de crédito entra aqui."
 )
 RULE_NOTE = (
     "**Cuidado ao ler a alta de 2025.** Desde janeiro de 2025, uma nova regra contábil faz a "
