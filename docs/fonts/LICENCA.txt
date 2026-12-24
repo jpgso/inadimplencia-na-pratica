@@ -3,8 +3,8 @@ As duas fontes desta pasta são versões reduzidas, com outro nome, de fontes so
 formulario.woff2: Encode Sans, só com os caracteres do português, pesos de 400 a 800 e larguras de 75% a 100%.
 Copyright 2020 The Encode Project Authors (https://github.com/thundernixon/Encode-Sans), with Reserved Font Name 'Encode Sans'.
 
-matricial.woff2: Doto no peso 900 com pontos redondos, só com números e poucas letras; o ponto final foi redesenhado.
-Copyright 2024-2024 The Doto Project Authors (https://github.com/oliverlalan/Doto)
+letreiro.woff2: Boldonse, só com os caracteres do português.
+Copyright 2024 The Boldonse Project Authors (https://github.com/googlefonts/boldonse)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

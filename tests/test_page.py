@@ -83,7 +83,8 @@ def test_every_number_in_the_text_comes_from_a_report(page):
 
 # Frases que dependem dos resultados e não trazem o número: se ele mudar, o teste aponta a frase.
 BENCHMARK, FINAL = read_report("benchmark"), read_report("modelo_final")
-MONEY = {name: block["money"] for name, block in read_report("decisao")["orders"].items()}
+ORDERS = read_report("decisao")["orders"]
+MONEY = {name: block["money"] for name, block in ORDERS.items()}
 FORECAST, BIAS = read_report("brasil_previsao"), read_report("vies")
 SERIES = bcb.load_table()
 GROUPS = [
@@ -101,6 +102,9 @@ CLAIMS = {
     "quatro de cada cinco clientes": validation.FOLDS == 5,
     "A fatura pesou mais que o modelo": (
         MONEY["rule_expected"] - MONEY["rule"] > MONEY["expected"] - MONEY["rule_expected"]
+    ),
+    "Nenhuma ordem vence nas duas contas": (
+        max(ORDERS, key=lambda name: ORDERS[name]["recall"]) != max(MONEY, key=MONEY.get)
     ),
     "O XGBoost ganha dos dois, até da versão do Scorecard com 24 variáveis": (
         BENCHMARK["h1"]["verdict"] == "confirmada"
@@ -164,7 +168,7 @@ def test_nothing_runs_or_loads_from_outside_the_site(page):
     }
     assert not page.inline_scripts.strip()
     assert not [a for _, a in page.tags if "style" in a or any(name.startswith("on") for name in a)]
-    loaded = [a["src"] for _, a in page.tags if "src" in a]
+    loaded = [a[name] for _, a in page.tags for name in ("src", "poster") if name in a]
     loaded += [a["href"] for tag, a in page.tags if tag == "link" and a["rel"] != "canonical"]
     assert all((SITE_DIR / path).is_file() for path in loaded)
 

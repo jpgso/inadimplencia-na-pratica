@@ -1,7 +1,7 @@
 # ADR-0009: painel só no GitHub Pages, com o modelo no navegador
 
 **Status:** aceito em 2026-12-23. **Decisor:** autor (painel no GitHub Pages, com desenho novo), Claude (como). Substitui os ADRs 0005 e
-0007.
+0007. O ADR-0010 troca os itens 4 e 5.
 
 ## Contexto
 

@@ -15,6 +15,8 @@ Projeto de portfólio que testa com dados abertos as hipóteses do TCC do autor.
   quando um pagamento aumenta (ADR-0004 e ADR-0008).
 - `docs/data/` é gerado por `uv run just pagina`. O HTML não é gerado: cada número traz `data-ref` com o campo de `reports/`, e
   os testes apontam o que ficou velho. As contas do navegador têm de bater com as do Python (ADR-0009).
+- No desenho, vermelho é quem não pagou, azul é quem pagou e tinta escura é o resto (ADR-0010). Se `reports/` mudar, rode também
+  `uv run just midia`: o vídeo, o GIF e os cartões trazem números desenhados, que os testes não leem.
 
 ## Comandos
 

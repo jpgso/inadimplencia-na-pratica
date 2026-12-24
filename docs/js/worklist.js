@@ -28,7 +28,7 @@ export function setupWorklist({ orders, clients }) {
         percent(client.chance),
         percent(client.debt),
         client.reasons.map((reason) => REASONS[reason]).join(' e '),
-        el('span', { className: client.defaulted ? 'stamp unpaid' : 'stamp' },
+        el('span', { className: client.defaulted ? 'stamp unpaid' : 'stamp settled' },
           client.defaulted ? 'Não pagou' : 'Pagou'),
       ];
       return el('tr', {}, el('th', { scope: 'row' }, `${i + 1}º`), ...cells.map((c) => el('td', {}, c)));

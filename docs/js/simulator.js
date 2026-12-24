@@ -38,7 +38,7 @@ function coupon(month, i) {
     el('label', { className: 'situation' }, el('span', {}, 'Situação'), el('select', { name: `status-${i}` }, ...options)),
     el('div', { className: 'meters' },
       slider('Fatura', { name: `bill-${i}`, min: 0, step: 1000 }),
-      slider('Pagou', { name: `paid-${i}`, min: 0, step: 1000, className: 'fill hatched' })),
+      slider('Pagou', { name: `paid-${i}`, min: 0, step: 1000, className: 'fill paid' })),
   );
 }
 
@@ -94,6 +94,7 @@ export function setupSimulator({ trees, groups, card, similar, alert_from: alert
     el('div', { className: 'coupons' }, ...MONTHS.map(coupon).toReversed()),
   );
   form.firstChild.className = 'limit';
+  $('vivo-pontos').append(...Array.from({ length: 100 }, () => el('i')));
   const field = form.elements;
 
   function answer() {
@@ -117,9 +118,11 @@ export function setupSimulator({ trees, groups, card, similar, alert_from: alert
     const nearest = similar.reduce((a, b) => (distance(b) < distance(a) ? b : a));
     $('extrato-nota').textContent =
       `Entre os 1.000 clientes reais com a chance mais parecida, ${int(100 * nearest.defaulted)} em cada 100 não pagaram.`;
-    $('extrato-alerta').textContent =
+    $('vivo-chance').textContent = percent(result.closing);
+    $('vivo-alerta').textContent =
       result.closing >= alertFrom ? 'Entraria nos 20% alertados.' : 'Ficaria fora dos 20% alertados.';
-    $('extrato-alerta').classList.toggle('marked', result.closing >= alertFrom);
+    const unpaid = Math.round(100 * result.closing);
+    [...$('vivo-pontos').children].forEach((dot, i) => dot.classList.toggle('red', i < unpaid));
   }
 
   function fill([limit, status, bill, paid]) {

@@ -20,7 +20,7 @@ function client({ limit, months }, letter) {
   const meter = (value, className) =>
     el('span', { className, '--ratio': Math.min(Math.max(value / limit / TOP, 0), 1) });
   const chart = row('', shown.map(({ bill, paid }) =>
-    el('span', { className: 'meters' }, meter(bill, 'meter'), meter(paid, 'meter hatched'))));
+    el('span', { className: 'meters' }, meter(bill, 'meter'), meter(paid, 'meter paid'))));
   chart.setAttribute('aria-hidden', 'true');
   const situation = row('Situação', shown.map(({ status }) => describe(status)));
   shown.forEach(({ status }, i) => situation.cells[i + 1].classList.toggle('late', status > 0));
@@ -58,7 +58,7 @@ export function setupGame(pairs) {
       score.model += model === defaulter;
       players.forEach((player, i) => {
         player.querySelector('.outcome').replaceChildren(
-          el('span', { className: i === defaulter ? 'stamp unpaid' : 'stamp' },
+          el('span', { className: i === defaulter ? 'stamp unpaid' : 'stamp settled' },
             i === defaulter ? 'Não pagou' : 'Pagou'),
           el('span', {}, `Chance dada pelo modelo: ${percent(clients[i].chance)}`),
         );

@@ -1,17 +1,17 @@
-/* Formulário impresso em duas tintas: verde é o que já vem no papel, preto é o que o modelo
-   preencheu. Rosa é marca-texto: quem recebe o alerta. */
+/* Quem não pagou está no vermelho, quem pagou está no azul. As duas cores só aparecem com esse sentido;
+   o resto é tinta escura sobre branco. O que fica fora do alerta desbota. */
+
+@font-face {
+  font-family: Letreiro;
+  src: url("../fonts/letreiro.woff2") format("woff2");
+  font-display: swap;
+}
 
 @font-face {
   font-family: Formulario;
   src: url("../fonts/formulario.woff2") format("woff2");
   font-weight: 400 800;
   font-stretch: 75% 100%;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Matricial;
-  src: url("../fonts/matricial.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -23,23 +23,20 @@
 }
 
 :root {
-  --form: #0a6844;
-  --line: #86bda1;
-  --zebra: #e4f2e9;
-  --marker: #ff9bd0;
-  --hatch: repeating-linear-gradient(135deg, #000 0 1.5px, #fff 1.5px 5px);
+  --ink: #14163a;
+  --soft: #565a80;
+  --line: #d5d8ea;
+  --wash: #f1f3fc;
+  --red: #e4252b;
+  --red-text: #c8161d;
+  --pale-red: #f7b9b8;
+  --blue: #2f56e0;
+  --blue-text: #2446c4;
+  --pale-blue: #c9d3fa;
   --gutter: clamp(1rem, 4vw, 3.5rem);
-  --stub: minmax(17rem, 24rem);
+  --display: Letreiro, "Arial Black", Reserva, sans-serif;
   color-scheme: light;
-  accent-color: var(--form);
-}
-
-/* A página do Brasil é a via azul do mesmo formulário. */
-.blue {
-  --form: #1b3f94;
-  --line: #9cb0e0;
-  --zebra: #e6ecfa;
-  --forecast: #7a92d1;
+  accent-color: var(--ink);
 }
 
 *,
@@ -50,14 +47,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 1rem;
+  scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   background: #fff;
-  color: #000;
+  color: var(--ink);
   font: 400 1.0625rem/1.55 Formulario, Reserva, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -79,27 +76,27 @@ ul {
 }
 
 h1,
-h2,
-h3 {
-  font-weight: 800;
-  font-stretch: 75%;
-  letter-spacing: -0.015em;
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.5;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.7rem, 0.3rem + 4.9vw, 5.6rem);
-  line-height: 0.95;
+  font-size: clamp(1.6rem, 0.3rem + 3.1vw, 4rem);
 }
 
 h2 {
-  font-size: clamp(2rem, 1.5rem + 1.9vw, 3.1rem);
-  line-height: 1;
+  font-size: clamp(1.3rem, 1.1rem + 0.85vw, 1.9rem);
+  line-height: 1.6;
 }
 
 h3 {
-  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.8rem);
-  line-height: 1.08;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.18;
+  text-wrap: balance;
 }
 
 p,
@@ -108,7 +105,7 @@ figcaption {
 }
 
 a {
-  color: var(--form);
+  color: var(--blue-text);
   text-underline-offset: 0.18em;
 }
 
@@ -117,7 +114,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--form);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -137,6 +134,10 @@ input {
   display: none !important;
 }
 
+.red {
+  color: var(--red-text);
+}
+
 .skip {
   position: absolute;
   left: -100vw;
@@ -149,18 +150,19 @@ input {
   left: 0;
 }
 
-/* Cabeçalho */
+/* Cabeçalho e índice */
 
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding: 0.9rem var(--gutter);
+  gap: 0.1rem 2rem;
+  padding: 0.8rem var(--gutter);
 }
 
 .top a {
+  color: inherit;
   text-decoration: none;
 }
 
@@ -169,10 +171,7 @@ input {
 }
 
 .brand {
-  color: #000;
   font-weight: 800;
-  font-stretch: 75%;
-  font-size: 1.25rem;
 }
 
 .top nav {
@@ -180,12 +179,48 @@ input {
   gap: 1.4rem;
 }
 
+.sections {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  gap: 0.2rem;
+  margin-top: 2.5rem;
+  padding: 0 calc(var(--gutter) - 0.7rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--ink);
+  color: #fff;
+}
+
+.sections a {
+  flex: none;
+  padding: 0.65rem 0.7rem 0.5rem;
+  border-bottom: 4px solid #0000;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sections a:hover {
+  border-color: #ffffff66;
+}
+
+.sections a[aria-current] {
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.sections a:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+
 /* Botões e grupos de escolha */
 
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2.5rem;
+  gap: 0.75rem 2.25rem;
   padding: 0 var(--gutter);
 }
 
@@ -197,14 +232,12 @@ input {
 
 .controls legend {
   float: left;
-  margin-right: 0.9rem;
-  color: var(--form);
-  font-stretch: 85%;
+  margin-right: 0.8rem;
+  color: var(--soft);
 }
 
 .controls label {
   position: relative;
-  margin: 0 -1px -1px 0;
 }
 
 .controls input {
@@ -218,89 +251,76 @@ input {
 .button,
 .presets button {
   display: block;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--form);
-  background: #fff;
-  color: var(--form);
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
   font-weight: 600;
-  font-stretch: 85%;
-  line-height: 1.4;
+  font-stretch: 90%;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .controls label:hover span,
-.button:hover,
 .presets button:hover {
-  background: var(--zebra);
+  background: var(--wash);
 }
 
-.controls input:checked + span,
-.presets button[aria-pressed="true"] {
-  background: var(--form);
+.button {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button:hover {
+  background: #2c2f63;
+}
+
+.controls input:checked + span {
+  background: var(--ink);
   color: #fff;
 }
 
 .controls input:focus-visible + span {
-  outline: 3px solid var(--form);
-  outline-offset: 3px;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
-/* A fila: o código de barras ocupa a largura toda */
+/* A fila: um ponto por cliente, na largura toda */
 
 .hero {
   overflow-x: clip;
 }
 
 .hero-text {
-  padding: clamp(0.75rem, 1.6vw, 1.5rem) var(--gutter) 1.1rem;
+  padding: clamp(0.25rem, 1vw, 1rem) var(--gutter) 1rem;
 }
 
 .lead {
-  max-width: 47rem;
-  margin-top: 0.9rem;
-  font-size: 1.125rem;
+  max-width: 50rem;
+  margin-top: 0.4rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
 }
 
-.barcode {
+.crowd {
   position: relative;
-  height: clamp(11rem, 36vh, 23rem);
+  min-height: 14rem; /* a altura exata vem do número de pontos */
   margin-top: 2.6rem;
 }
 
-.bars,
-.bars svg {
+.crowd canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.bars rect {
-  transform-box: fill-box;
-  transform-origin: 0 100%;
-  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
-}
-
-.bars .alerted {
-  fill: var(--marker);
-  transition: none;
-}
-
-.scanner {
-  position: absolute;
-  inset: -0.75rem auto -0.75rem 0;
-  width: 4px;
-  margin-left: -2px;
-  background: #e3006f;
-  box-shadow: 0 0 1.5rem 0.4rem var(--marker);
-}
-
-/* O controle deslizante cobre o código inteiro: arrastar em qualquer ponto move o corte. */
+/* O controle deslizante cobre o desenho inteiro: arrastar em qualquer ponto move o corte. */
 #corte {
   --thumb: 44px;
   position: absolute;
-  inset: -2.4rem calc(var(--thumb) / -2 + 0.5px) -0.6rem;
+  inset: -2.2rem calc(var(--thumb) / -2 + 0.5px) -0.6rem;
   width: calc(100% + var(--thumb));
-  height: calc(100% + 3rem);
+  height: calc(100% + 2.8rem);
   margin: 0;
   background: none;
   appearance: none;
@@ -334,13 +354,13 @@ input {
   outline-offset: -2px;
 }
 
-.barcode-scale {
+.crowd-scale {
   position: relative;
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 0.5rem 0;
+  border-top: 2px solid var(--ink);
   font-weight: 600;
-  font-stretch: 85%;
 }
 
 #corte-posicao {
@@ -351,67 +371,76 @@ input {
   background: #fff;
 }
 
-/* Campos de formulário: rótulo impresso em cima, valor matricial embaixo */
-
-.fields,
-.about dl {
+.fields {
   display: grid;
   grid-template-columns: repeat(var(--columns, 5), 1fr);
-  border: solid var(--form);
-  border-width: 1px 0 0 1px;
+  gap: 1.2rem 1.75rem;
 }
 
 .hero .fields {
-  margin: 1.4rem var(--gutter) 0;
+  margin: 1.3rem var(--gutter) 0;
 }
 
-.fields div,
-.about dl > div {
-  padding: 0.35rem 0.7rem 0.5rem;
-  border: solid var(--form);
-  border-width: 0 1px 1px 0;
-}
-
+/* O número vem primeiro na tela e o nome vem primeiro na leitura. */
 .fields div {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
 }
 
 dt {
-  color: var(--form);
-  font-stretch: 85%;
-  line-height: 1.25;
+  color: var(--soft);
+  line-height: 1.3;
 }
 
-.fields dd,
-tfoot output {
-  font: 400 clamp(2rem, 3.6vw, 3.4rem) / 1 Matricial, monospace;
-  text-align: right;
+.fields dd {
+  font: 400 clamp(1.5rem, 2.7vw, 2.4rem) / 1.45 var(--display);
+  white-space: nowrap;
 }
 
-/* A ficha do projeto: os campos ficam em cima e o código de barras embaixo, como no boleto */
+#l-precisao,
+#l-pessoas,
+#l-dinheiro {
+  color: var(--red-text);
+}
+
+#l-errados {
+  color: var(--blue-text);
+}
+
+.caption {
+  max-width: 62rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.hero > .caption {
+  padding: 0.9rem var(--gutter) 0;
+}
+
+/* O projeto */
 
 .about {
-  padding: clamp(0.75rem, 1.6vw, 1.5rem) var(--gutter) clamp(1.75rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 25rem);
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+  background: var(--wash);
 }
 
-.about dl {
-  grid-template-columns: 5fr 6fr;
-  margin-top: 1.4rem;
-}
-
-.about dl > :nth-child(3) {
-  grid-area: 1 / 2 / 3;
-}
-
-.about dl > :last-child {
+.about h2 {
   grid-column: 1 / -1;
-  padding: 0;
 }
 
-.about dl > :last-child dt {
-  padding: 0.35rem 0.7rem;
+.about dl > div + div {
+  margin-top: 1.5rem;
+}
+
+.about dt {
+  margin-bottom: 0.2rem;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 800;
 }
 
 .about p,
@@ -420,71 +449,59 @@ tfoot output {
 }
 
 .about ol {
-  padding-left: 1.2rem;
+  padding-left: 1.3rem;
 }
 
 .about ol ::marker {
-  color: var(--form);
+  font-weight: 800;
 }
 
-/* Cada parte do painel é um campo, e o campo inteiro é o link. As linhas entre eles são o fundo. */
 .about ul {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 1px;
-  padding-top: 1px;
-  background: var(--line);
+  columns: 2;
+  column-gap: 2rem;
   list-style: none;
 }
 
 .about ul li {
-  position: relative;
-  padding: 0.4rem 0.7rem 0.6rem;
-  background: #fff;
-  font-size: 0.9375rem;
-  font-stretch: 85%;
-  line-height: 1.3;
-}
-
-.about ul li:hover {
-  background: var(--zebra);
+  padding: 0.15rem 0;
+  break-inside: avoid;
+  line-height: 1.35;
 }
 
 .about ul a {
+  font-weight: 700;
+}
+
+.film video {
   display: block;
-  font-weight: 600;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  background: #fff;
 }
 
-.about ul a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.caption {
-  max-width: 62rem;
+.film figcaption {
+  margin-top: 0.6rem;
+  color: var(--soft);
   font-size: 0.9375rem;
 }
 
-.hero > .caption {
-  padding: 0.8rem var(--gutter) 0;
-}
-
-/* Cada seção é uma folha de carnê: conclusão no canhoto, prova na via, picote entre elas */
+/* Cada seção traz a conclusão à esquerda e a prova à direita */
 
 .slip {
   display: grid;
-  grid-template-columns: var(--stub) minmax(0, 1fr);
+  grid-template-columns: minmax(17rem, 25rem) minmax(0, 1fr);
+  gap: 1.75rem clamp(2rem, 5vw, 5rem);
   padding: 0 var(--gutter);
 }
 
 .slip,
 .slip-group {
-  margin-top: clamp(4rem, 9vw, 7.5rem);
+  margin-top: clamp(4rem, 8vw, 7rem);
 }
 
-.stub {
-  padding: 0.2rem 2.25rem 0.5rem 0;
+.about + .slip {
+  margin-top: clamp(3.5rem, 6vw, 5.5rem);
 }
 
 .stub p,
@@ -494,16 +511,10 @@ tfoot output {
 
 .sheet {
   min-width: 0;
-  padding: 0.2rem 0 0.5rem 2.25rem;
-  border-left: 2px dashed var(--line);
 }
 
 .slip-group > :not(.slip) {
   margin-inline: var(--gutter);
-}
-
-.slip-group > h2 {
-  max-width: 22ch;
 }
 
 .slip-group > .controls {
@@ -512,28 +523,40 @@ tfoot output {
 }
 
 .intro {
-  max-width: 44rem;
-  margin-top: 0.8rem;
+  max-width: 46rem;
+  margin-top: 0.5rem;
 }
 
 .slip-group .slip {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
+  padding-top: 0;
+}
+
+.slip-group .slip + .slip::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: 1.25rem;
+  background: var(--line);
 }
 
 .stamp {
   display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border: 3px double var(--form);
-  color: var(--form);
-  font-weight: 800;
-  font-stretch: 85%;
-  line-height: 1.25;
+  padding: 0.2rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .unpaid {
-  border-color: #000;
-  background: #000;
-  color: #fff;
+  background: var(--red-text);
+}
+
+.settled {
+  background: var(--blue);
 }
 
 /* Legenda de cada desenho */
@@ -541,41 +564,143 @@ tfoot output {
 .key {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.3rem;
-  color: var(--form);
-  font-stretch: 85%;
+  gap: 0.1rem 1.3rem;
+  color: var(--soft);
 }
 
 .key i {
   display: inline-block;
-  width: 1.3rem;
+  width: 0.8rem;
   height: 0.8rem;
-  margin-right: 0.3rem;
-  border: 1px solid #000;
-  background: #000;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+  background: var(--ink);
 }
 
-.key .hatched {
-  background: var(--hatch);
+.key .paid {
+  background: var(--blue);
 }
 
 .key .dashed {
+  width: 1.3rem;
   height: 0.35rem;
-  border-width: 2px 0 0;
-  border-style: dashed;
+  border-top: 2px dashed var(--ink);
+  border-radius: 0;
   background: none;
 }
 
 .key .dot {
-  width: 0.85rem;
-  height: 0.85rem;
-  border: 3px solid #000;
+  border: 3px solid var(--ink);
   border-radius: 50%;
   vertical-align: -0.05rem;
 }
 
 .key .open {
   background: #fff;
+}
+
+/* Pessoas contra dinheiro */
+
+.plane {
+  position: relative;
+  height: clamp(21rem, 34vw, 29rem);
+  margin: 1.5rem 0.5rem 3.8rem 3.2rem;
+  border: solid var(--ink);
+  border-width: 0 0 2px 2px;
+}
+
+.plane > * {
+  position: absolute;
+  left: calc(var(--x, 0) * 100%);
+  bottom: calc(var(--y, 0) * 100%);
+}
+
+.tick-x {
+  translate: -50% calc(100% + 0.4rem);
+  color: var(--soft);
+}
+
+.tick-y {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  line-height: 0;
+}
+
+.tick-y {
+  color: var(--soft);
+  text-indent: -3rem;
+}
+
+.axis-x {
+  right: 0;
+  left: auto !important;
+  translate: 0 calc(100% + 2rem);
+  font-weight: 700;
+}
+
+.axis-y {
+  bottom: auto !important;
+  top: -0.6rem;
+  padding: 0 0.6rem;
+  font-weight: 700;
+}
+
+.spot {
+  z-index: 1;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0 0 -0.52rem -0.52rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.spot.model {
+  background: var(--ink);
+}
+
+.spot b {
+  position: absolute;
+  top: 50%;
+  left: 1.3rem;
+  width: max-content;
+  max-width: 9rem;
+  translate: 0 -50%;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.spot.model b {
+  font-weight: 800;
+}
+
+.spot.left b {
+  right: 1.3rem;
+  left: auto;
+  text-align: right;
+}
+
+.spot.above b {
+  top: auto;
+  bottom: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.spot.below b {
+  top: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+}
+
+/* A linha vai do ponto de chegada ao de partida: um triângulo fino, mais grosso onde chega. */
+.link {
+  width: calc(var(--dx) * 100%);
+  height: calc(var(--dy) * -100%);
+  translate: 0 100%;
+  background: var(--line);
+  clip-path: polygon(0 0, 0 14px, 100% 100%, 14px 0);
 }
 
 /* Tabelas */
@@ -587,14 +712,13 @@ table {
 
 caption {
   padding-bottom: 0.8rem;
-  color: var(--form);
-  font-stretch: 85%;
+  color: var(--soft);
   text-align: left;
 }
 
 th,
 td {
-  padding: 0.3rem 0.6rem 0.3rem 0;
+  padding: 0.35rem 0.6rem 0.35rem 0;
 }
 
 th {
@@ -603,8 +727,7 @@ th {
 }
 
 thead th {
-  color: var(--form);
-  font-stretch: 85%;
+  color: var(--soft);
   line-height: 1.25;
   vertical-align: bottom;
 }
@@ -613,73 +736,62 @@ td {
   text-align: right;
 }
 
-/* Tira de traços: juntos são o total, e o marca-texto cobre a parte contada */
-
-.stripped {
-  --tick: 2%;
-  --step: 50px;
+.barred {
   table-layout: fixed;
 }
 
-.stripped thead th:first-child {
-  width: 14.5rem;
+.barred thead th:first-child {
+  width: 9rem;
 }
 
-.stripped td {
+.barred td {
   text-align: left;
   white-space: nowrap;
 }
 
 .value {
   display: inline-block;
-  width: 3.4rem;
-  font-weight: 600;
+  width: 3rem;
+  font-weight: 700;
   vertical-align: middle;
 }
 
-.strip {
+.bar {
   display: inline-block;
-  width: calc(100% - 3.4rem);
-  width: round(down, 100% - 3.4rem, var(--step));
-  height: 1.8rem;
+  width: calc(100% - 4rem);
+  height: 1.1rem;
+  border-radius: 0 4px 4px 0;
   vertical-align: middle;
-  background:
-    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px var(--tick)),
-    linear-gradient(var(--marker) 0 0) 0 / var(--share) 100% no-repeat;
+  background: linear-gradient(currentcolor 0 0) 0 / var(--share) 100% no-repeat var(--wash);
 }
 
-/* Aqui cada traço é uma pessoa em 100. */
-#grupos {
-  --tick: 1%;
-  --step: 100px;
+.bar.red {
+  color: var(--red);
 }
 
-#grupos thead th:first-child {
-  width: 9rem;
+.bar.blue {
+  color: var(--blue);
 }
 
 #grupos thead th:nth-child(2) {
-  width: 55%;
+  width: 50%;
 }
 
 /* Régua de pares certos */
 
 .ruler {
-  --name: 12rem;
-  margin: 1rem 1.5rem 0 0;
+  --name: 12.5rem;
+  margin: 1rem 0.5rem 0 0;
 }
 
 .ruler-scale {
   position: relative;
-  height: 2.5rem;
+  height: 1.9rem;
   margin-left: var(--name);
-  background:
-    linear-gradient(#000 0 0) right bottom / 1px 0.9rem no-repeat,
-    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 20%) bottom / 100% 0.9rem no-repeat,
-    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 2%) bottom / 100% 0.45rem no-repeat;
 }
 
 .ruler-scale span,
+.ruler-track i,
 .ruler-range,
 .ruler-dot,
 .ruler-value {
@@ -688,8 +800,8 @@ td {
 }
 
 .ruler-scale span {
-  transform: translateX(-50%);
-  font-weight: 600;
+  color: var(--soft);
+  translate: -50% 0;
 }
 
 .ruler-row {
@@ -700,26 +812,31 @@ td {
 
 .ruler-track {
   position: relative;
-  height: 2.2rem;
-  border-right: 1px solid var(--line);
-  background: repeating-linear-gradient(90deg, var(--line) 0 1px, #0000 1px 20%);
+  height: 2.4rem;
+}
+
+.ruler-track i {
+  width: 1px;
+  height: 100%;
+  background: var(--line);
 }
 
 .ruler-range {
-  top: calc(50% - 2px);
+  top: calc(50% - 3px);
   width: var(--width);
-  height: 4px;
-  background: #000;
+  height: 6px;
+  border-radius: 3px;
+  background: #9b9ebd;
 }
 
 .ruler-dot {
-  top: calc(50% - 0.45rem);
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-left: -0.45rem;
-  border: 3px solid #000;
+  top: calc(50% - 0.5rem);
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.5rem;
+  border: 3px solid var(--ink);
   border-radius: 50%;
-  background: #000;
+  background: var(--ink);
 }
 
 .traditional .ruler-dot {
@@ -729,8 +846,8 @@ td {
 .ruler-value {
   top: 50%;
   padding-left: 0.8rem;
-  transform: translateY(-50%);
-  font-weight: 600;
+  translate: 0 -50%;
+  font-weight: 700;
 }
 
 details {
@@ -739,27 +856,54 @@ details {
 
 summary {
   width: fit-content;
-  color: var(--form);
+  padding: 0.3rem 0;
+  color: var(--blue-text);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
 }
 
 details table {
-  max-width: 36rem;
+  max-width: 40rem;
+  margin-top: 1rem;
+}
+
+.sheet > .caption {
   margin-top: 1rem;
 }
 
 .twins figure + figure {
-  margin-top: 2.25rem;
+  margin-top: 1.75rem;
 }
 
-.twins .bars {
-  height: clamp(5rem, 9vw, 8rem);
-  margin-top: 0.7rem;
+.columns {
+  height: clamp(6rem, 11vw, 10rem);
+  margin-top: 0.6rem;
 }
 
-/* O mês de um cliente: fatura cheia, pagamento hachurado e o limite tracejado */
+.columns svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.columns .red {
+  fill: var(--red);
+}
+
+.columns .blue {
+  fill: var(--blue);
+}
+
+.columns .red.pale {
+  fill: var(--pale-red);
+}
+
+.columns .blue.pale {
+  fill: var(--pale-blue);
+}
+
+/* O mês de um cliente: fatura em tinta escura, pagamento em azul e o limite tracejado */
 
 .meters {
   position: relative;
@@ -773,36 +917,30 @@ details table {
   position: absolute;
   z-index: 1;
   inset: calc(var(--thumb, 0px) / 2 + (var(--tall) - var(--thumb, 0px)) / 6) 0 auto;
-  border-top: 2px dashed #fff;
-  mix-blend-mode: difference;
+  border-top: 2px dashed #8a8db0;
   pointer-events: none;
 }
 
 .meter {
   flex: 3;
-  border: 1px solid var(--form);
-  background: linear-gradient(#000 0 0) bottom / 100% calc(var(--ratio) * 100%) no-repeat;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(var(--ink) 0 0) bottom / 100% calc(var(--ratio) * 100%) no-repeat var(--wash);
 }
 
-.meter.hatched {
+.meter.paid {
   flex: 2;
-  background-image: var(--hatch);
+  background-image: linear-gradient(var(--blue) 0 0);
 }
 
 .game {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  margin-top: 0.9rem;
-}
-
-.player {
-  padding: 0.9rem 1rem 1rem;
-  border: 1px solid var(--form);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1.1rem;
 }
 
 .months {
-  --tall: 8rem;
+  --tall: 9rem;
   margin-top: 0.6rem;
   table-layout: fixed;
   font-size: 0.9375rem;
@@ -819,11 +957,12 @@ details table {
 
 .months tr > :first-child {
   width: 4.4rem;
-  color: var(--form);
+  color: var(--soft);
   text-align: left;
 }
 
 .months .late {
+  color: var(--red-text);
   font-weight: 800;
 }
 
@@ -851,32 +990,33 @@ details table {
 }
 
 .score dd {
-  font-size: 2rem;
+  font-size: 1.5rem;
 }
 
-/* Controle deslizante com cara de campo: a tinta mostra o valor */
+/* Controle deslizante: a cor mostra o valor */
 
 .fill {
-  --thumb: 0.8rem;
+  --thumb: 0.9rem;
   --size: calc(var(--thumb) / 2 + var(--ratio, 0) * (100% - var(--thumb)));
   display: block;
   width: 100%;
   height: 1.9rem;
   margin: 0;
-  border: 1px solid var(--form);
-  background: linear-gradient(#000 0 0) left / var(--size) 100% no-repeat;
+  border-radius: 4px;
+  background: linear-gradient(var(--ink) 0 0) left / var(--size) 100% no-repeat #e2e5f5;
   appearance: none;
   cursor: pointer;
 }
 
-.fill.hatched {
-  background-image: var(--hatch);
+.fill.paid {
+  background-image: linear-gradient(var(--blue) 0 0);
 }
 
 .fill::-webkit-slider-thumb {
   width: var(--thumb);
   height: 1.9rem;
-  border: 2px solid #000;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
   background: #fff;
   appearance: none;
 }
@@ -885,38 +1025,120 @@ details table {
   box-sizing: border-box;
   width: var(--thumb);
   height: 100%;
-  border: 2px solid #000;
-  border-radius: 0;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
   background: #fff;
 }
 
-/* Simulador */
+.fill.paid::-webkit-slider-thumb {
+  border-color: var(--blue);
+}
+
+.fill.paid::-moz-range-thumb {
+  border-color: var(--blue);
+}
+
+/* Simulador: um campo azul, com o cliente em papel branco */
+
+.band {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  background: var(--blue-text);
+  color: #fff;
+}
+
+.band > .caption {
+  color: #e3e8ff;
+}
+
+.band .receipt-link {
+  text-decoration-color: #fff;
+}
 
 .presets {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 1.25rem;
-  padding-right: 1px;
+  gap: 0.25rem;
+  margin-top: 1rem;
 }
 
-.presets button {
-  margin: 0 -1px -1px 0;
+.presets button:hover {
+  background: #ffffff26;
+}
+
+.presets button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.band :focus-visible {
+  outline-color: #fff;
+}
+
+.band :is(.booklet, .answers) :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* A chance acompanha quem mexe nos meses. */
+.live {
+  position: sticky;
+  z-index: 3;
+  top: 2.95rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.live p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.9rem;
+}
+
+.live output {
+  color: var(--red-text);
+  font: 400 clamp(1.7rem, 3.4vw, 2.6rem) / 1.5 var(--display);
+}
+
+/* Cem clientes iguais a este: os vermelhos não pagariam. */
+.hundred {
+  display: grid;
+  grid-template-columns: repeat(25, 0.7rem);
+  gap: 2px;
+}
+
+.hundred i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.hundred .red {
+  background: var(--red);
 }
 
 .booklet {
-  margin-top: 1.25rem;
-  border: 1px solid var(--form);
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: #fff;
+  color: var(--ink);
 }
 
 .booklet label > span:first-child,
 .premises label > span {
-  color: var(--form);
-  font-stretch: 85%;
+  color: var(--soft);
 }
 
 .booklet label b,
 .premises b {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .limit {
@@ -924,29 +1146,24 @@ details table {
   grid-template-columns: auto 7rem 1fr;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.8rem 1rem;
-  border-bottom: 2px dashed var(--line);
+  padding: 0.9rem 1.25rem 0.4rem;
 }
 
 .coupons {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 0.35rem 0.4rem;
 }
 
 .coupon {
   padding: 0.7rem 0.9rem 0.8rem;
 }
 
-.coupon + .coupon {
-  border-left: 2px dashed var(--line);
-}
-
 .coupon legend {
   float: left;
   margin-bottom: 0.4rem;
-  font-size: 1.35rem;
+  font-size: 1.1875rem;
   font-weight: 800;
-  font-stretch: 75%;
 }
 
 .coupon label {
@@ -964,9 +1181,9 @@ details table {
 
 select {
   width: 100%;
-  padding: 0.3rem 0.2rem;
-  border: 1px solid var(--form);
-  border-radius: 0;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid #9b9ebd;
+  border-radius: 4px;
   background: #fff;
   font-stretch: 75%;
 }
@@ -1019,8 +1236,15 @@ select {
 .answers {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 3rem;
-  margin-top: 2.5rem;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  color: var(--ink);
+}
+
+.answers > section {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: #fff;
 }
 
 .answers table {
@@ -1029,11 +1253,19 @@ select {
 
 .printout th,
 .printout td {
-  padding: 0.4rem 0.6rem;
+  padding: 0.45rem 0.6rem;
 }
 
-.printout tbody tr:nth-child(odd) {
-  background: var(--zebra);
+.printout tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.printout tr > :first-child {
+  padding-left: 0;
+}
+
+.printout tr > :last-child {
+  padding-right: 0;
 }
 
 tfoot th {
@@ -1041,6 +1273,7 @@ tfoot th {
 }
 
 tfoot output {
+  font: 400 1.7rem / 1.5 var(--display);
   white-space: nowrap;
 }
 
@@ -1057,21 +1290,22 @@ tfoot output {
   white-space: nowrap;
 }
 
+/* O que sobe a chance puxa para o vermelho; o que desce, para o azul. */
 .flow span {
   display: block;
   width: max(2px, var(--size) * 100%);
-  height: 0.9rem;
+  height: 0.95rem;
   margin-left: calc(var(--from) * 100%);
-  border: 1px solid #000;
-  background: #000;
+  border-radius: 2px;
+  background: var(--red);
 }
 
 .flow .down {
-  background: #fff;
+  background: var(--blue);
 }
 
-.marked {
-  background: var(--marker);
+#extrato tbody tr:first-child .flow span {
+  background: #9b9ebd;
 }
 
 .card th {
@@ -1088,36 +1322,30 @@ tfoot output {
 .bands > span {
   display: inline-flex;
   gap: 0.4rem;
-  margin: 0 -1px -1px 0;
-  padding: 0.2rem 0.45rem;
-  border: 1px solid var(--form);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: var(--soft);
 }
 
 .bands .chosen {
-  background: var(--marker);
+  background: var(--ink);
+  color: #fff;
 }
 
 .card td:last-child {
-  font: 400 1.6rem / 1 Matricial, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
-/* Lista de trabalho: formulário contínuo, com as furações da impressora */
+/* Lista de trabalho */
 
 .scroll {
-  --hole: radial-gradient(circle, #fff 0.3rem, var(--line) 0.32rem 0.37rem, #0000 0.4rem);
   margin-top: 1.25rem;
-  padding: 0 1.75rem;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  background:
-    var(--hole) 0 0 / 1.75rem 1.5rem repeat-y,
-    var(--hole) 100% 0 / 1.75rem 1.5rem repeat-y;
 }
 
 #lista-tabela {
   min-width: 60rem;
-  border: dashed var(--line);
-  border-width: 0 1px;
 }
 
 #lista-tabela thead th {
@@ -1150,7 +1378,7 @@ tfoot output {
   margin-top: 0.9rem;
 }
 
-/* Perdas: duas vias do mesmo carnê */
+/* Perdas */
 
 .premises {
   display: grid;
@@ -1172,160 +1400,234 @@ tfoot output {
 .copies {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 2.25rem;
+  gap: 2.5rem clamp(2rem, 5vw, 5rem);
+  margin-top: 2.5rem;
 }
 
 .copy {
   --columns: 2;
-  padding-right: 2.25rem;
-}
-
-.copy + .copy {
-  padding: 0 0 0 2.25rem;
-  border-left: 2px dashed var(--line);
 }
 
 .copy .fields {
-  margin-top: 0.9rem;
+  margin-top: 1.1rem;
 }
 
 .copy dd {
-  margin-top: 0.7rem;
-  font-size: clamp(1.25rem, 2.3vw, 2.2rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+}
+
+.split {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.8rem;
+}
+
+.split span {
+  flex: var(--part) 1 0;
+  min-width: 0;
+  color: var(--soft);
   white-space: nowrap;
 }
 
-/* A bobina do Brasil: uma linha por mês, e o cabeçalho mostra o mês em leitura */
-
-.roll {
-  --years: 3.2rem;
-  --gap: 1.5rem;
-  margin: 0 var(--gutter);
+.split i {
+  display: block;
+  height: 2.2rem;
+  margin-bottom: 0.2rem;
+  border-radius: 3px;
+  background: var(--ink);
 }
 
-.roll-head {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  padding-bottom: 0.6rem;
-  background: #fff;
+.split .red {
+  background: var(--red);
 }
 
-.roll-head p {
-  padding: 0.6rem 0 0.3rem;
-  font-size: 1.35rem;
-  font-weight: 800;
-  font-stretch: 75%;
+.split .blue {
+  background: var(--blue);
 }
 
-.roll-head p::first-letter {
+/* Brasil: o recorde abre a página em um campo vermelho */
+
+.brazil .top,
+.red-band {
+  background: var(--red-text);
+  color: #fff;
+}
+
+.red-band {
+  padding: clamp(0.25rem, 1vw, 1rem) var(--gutter) 2rem;
+}
+
+.red-band a,
+.red-band .key,
+.red-band .receipt-link {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+.red-band :focus-visible,
+.brazil .top :focus-visible {
+  outline-color: #fff;
+}
+
+.month {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+
+.month p::first-letter {
   text-transform: uppercase;
 }
 
-.roll-head dl,
-.paper {
-  display: grid;
-  grid-template-columns: var(--years) repeat(3, minmax(0, 1fr));
-  column-gap: var(--gap);
+.month input {
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  accent-color: #fff;
 }
 
-.roll-head dl::before {
-  content: "";
+.series-figure {
+  min-width: 0;
 }
 
-.roll-head dl div {
+.series-figure figcaption {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.35rem 0.7rem 0.5rem;
-  border: 1px solid var(--form);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  line-height: 1.3;
 }
 
-.roll-head dd {
-  margin-top: 0.4rem;
-  font: 400 clamp(1.25rem, 3vw, 2.6rem) / 1 Matricial, monospace;
-  text-align: right;
+.series-figure b {
+  font: 400 clamp(1.8rem, 3.6vw, 3rem) / 1.5 var(--display);
 }
 
-.paper {
-  --row: 5px;
-  position: relative;
-  height: calc(var(--lines, 200) * var(--row));
-  margin-bottom: 1rem;
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  padding: 2.5rem var(--gutter) 0;
 }
 
-.paper svg {
+.pair > :not(figure) {
+  grid-column: 1 / -1;
+}
+
+.pair .series-figure b {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+}
+
+.red-band > .key {
+  margin-top: 0.6rem;
+}
+
+.chart {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 17rem;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
-.paper .forecast,
-.key .forecast {
-  fill: var(--forecast);
-  border-color: var(--forecast);
-  background: var(--forecast);
+.chart.tall {
+  height: clamp(17rem, 42vh, 26rem);
 }
 
-.paper .whisker {
-  fill: var(--form);
+.chart text {
+  fill: var(--soft);
+  font-size: 0.875rem;
 }
 
-.key .whisker {
-  height: 0.2rem;
-  border: 0;
-  background: var(--form);
+.chart path {
+  fill: none;
+  stroke: currentcolor;
+}
+
+.chart .grid {
+  stroke: var(--line);
+}
+
+.chart .series,
+.chart .ahead {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.chart .ahead,
+.chart .rule {
+  stroke-dasharray: 5 4;
+}
+
+.chart .range {
+  fill: currentcolor;
+  stroke: none;
+  opacity: 0.2;
+}
+
+.chart circle {
+  fill: currentcolor;
+}
+
+.chart .aim circle {
+  fill: #fff;
+  stroke: currentcolor;
+  stroke-width: 3;
+}
+
+.red-band .chart text {
+  fill: #fff;
+}
+
+.red-band .chart .grid {
+  stroke: #ffffff40;
+}
+
+.red-band .chart .aim circle {
+  fill: var(--red-text);
+}
+
+.key .stroke {
+  width: 1.5rem;
+  height: 0;
+  border-top: 3px solid;
+  border-radius: 0;
+  background: none;
   vertical-align: 0.25rem;
 }
 
-.years span,
-.line,
-.rule {
-  position: absolute;
-  top: calc(var(--at) * var(--row));
+.key .dotted {
+  border-top-style: dashed;
 }
 
-.years span {
-  left: 0;
-  color: var(--form);
-  font-size: 0.875rem;
-  font-stretch: 80%;
-  line-height: 1;
+.key .range {
+  background: #ffffff4d;
 }
 
-.line {
-  left: calc(var(--years) + var(--gap));
-  right: 0;
-  height: var(--row);
-  background: var(--marker);
-  mix-blend-mode: multiply;
-}
-
-.rule {
-  left: calc(var(--years) + var(--gap));
-  width: calc((100% - var(--years) - 3 * var(--gap)) / 3);
-  border-top: 2px dashed var(--form);
-  color: var(--form);
-  font-size: 0.875rem;
-  font-stretch: 80%;
-  line-height: 1.3;
-  text-align: right;
-}
-
-.sheet > .strip {
-  display: block;
-  width: 100%;
-  height: 5rem;
-  margin: 0.8rem 0;
-}
-
+/* 78 pontos, 53 deles da regra nova: três linhas de 26. */
 .rule-share {
-  --tick: calc(100% / 78);
-  --share: calc(100% * 53 / 78);
+  --dot: radial-gradient(circle, var(--ink) 38%, #0000 41%);
+  position: relative;
+  max-width: 44rem;
+  margin: 1rem 0;
+  aspect-ratio: 26 / 3;
+  background: radial-gradient(circle, #c5c8dc 38%, #0000 41%) 0 0 / calc(100% / 26) calc(100% / 3);
+}
+
+.rule-share::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dot) 0 0 / calc(100% / 26) calc(100% / 3);
+  background-size: calc(100% / 26) calc(100% / 3);
+  clip-path: polygon(0 0, 100% 0, 100% 66.67%, 3.846% 66.67%, 3.846% 100%, 0 100%);
 }
 
 .ledger {
-  max-width: 40rem;
+  max-width: 44rem;
 }
 
 .ledger thead th {
@@ -1336,11 +1638,7 @@ tfoot output {
   border-top: 1px solid var(--line);
 }
 
-table + .caption {
-  margin-top: 1rem;
-}
-
-/* Instruções e comprovante */
+/* Limites e comprovante */
 
 .sheet ul {
   padding-left: 1.1rem;
@@ -1349,10 +1647,6 @@ table + .caption {
 .sheet li + li,
 .sheet ul + p {
   margin-top: 0.7rem;
-}
-
-.sheet li::marker {
-  color: var(--form);
 }
 
 [data-ref] {
@@ -1364,35 +1658,35 @@ table + .caption {
   padding: 0;
   border: 0;
   background: none;
-  text-decoration: underline dotted 2px var(--form);
+  font-family: inherit;
+  text-decoration: underline dotted 2px;
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
 .receipt-link:hover {
-  background: var(--zebra);
+  text-decoration-style: solid;
 }
 
 .receipt {
-  --teeth: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
   position: fixed;
   inset: var(--top) auto var(--bottom) clamp(1rem, var(--left), 100vw - 22rem);
   width: min(21rem, 100vw - 2rem);
   max-height: calc(var(--room) - 1.2rem);
   margin: 0.6rem 0;
-  padding: 1.2rem 1.3rem 1.8rem;
-  border: 0;
-  background: var(--zebra);
-  color: #000;
-  mask: var(--teeth);
+  padding: 1rem 1.3rem 1.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
 }
 
 .receipt h2 {
-  font-size: 1.5rem;
+  font-size: 1.1rem;
 }
 
 .receipt dl div {
-  margin-top: 0.7rem;
+  margin-top: 0.6rem;
 }
 
 .receipt dd {
@@ -1402,9 +1696,11 @@ table + .caption {
 /* Só aparece se um arquivo de dados não chegar. */
 .notice {
   position: fixed;
+  z-index: 5;
   inset: auto 0 0;
   padding: 0.8rem var(--gutter);
-  background: var(--marker);
+  background: var(--ink);
+  color: #fff;
 }
 
 .notice:empty {
@@ -1412,10 +1708,15 @@ table + .caption {
 }
 
 footer {
-  margin-top: clamp(4rem, 9vw, 7.5rem);
-  padding: 1.5rem var(--gutter) 2.5rem;
-  border-top: 2px dashed var(--line);
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding: 2rem var(--gutter) 2.5rem;
+  background: var(--ink);
+  color: #fff;
   font-size: 0.9375rem;
+}
+
+footer a {
+  color: inherit;
 }
 
 footer p + p {
@@ -1427,58 +1728,29 @@ footer p + p {
 }
 
 @media (max-width: 60rem) {
-  .about dl {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .about dl > :nth-child(3) {
-    grid-area: auto / 1 / auto / -1;
-  }
-
-  .about ul {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .slip,
   .answers {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .film {
+    max-width: 26rem;
   }
 
   .wide {
     display: none;
   }
 
-  .stub {
-    padding-right: 0;
-  }
-
-  .sheet {
-    margin-top: 1.5rem;
-    padding: 1.75rem 0 0;
-    border-top: 2px dashed var(--line);
-    border-left: 0;
-  }
-
   .coupons {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .coupon:nth-child(n + 4) {
-    border-top: 2px dashed var(--line);
-  }
-
-  .coupon:nth-child(4) {
-    border-left: 0;
-  }
-
-  .scroll {
-    padding-right: 0;
-    background: var(--hole) 0 0 / 1.75rem 1.5rem repeat-y;
-  }
-
   #lista-tabela {
     min-width: 0;
-    border-right: 0;
     border-spacing: 0;
     border-collapse: separate;
     font-stretch: 80%;
@@ -1489,17 +1761,15 @@ footer p + p {
     padding-inline: 0.5rem;
   }
 
-  #lista-tabela thead tr,
-  #lista-tabela tr:nth-child(even) {
-    background: #fff;
+  #lista-tabela tbody tr > * {
+    border-top: 1px solid var(--line);
   }
 
-  /* O desfecho é o canhoto: fica à vista enquanto o resto da lista corre por baixo. */
+  /* O desfecho fica à vista enquanto o resto da lista corre por baixo. */
   #lista-tabela tr > :last-child {
     position: sticky;
     right: -1px;
-    border-left: 2px dashed var(--line);
-    background: inherit;
+    background: #fff;
   }
 
   #lista-tabela tr > :nth-child(7) {
@@ -1511,25 +1781,21 @@ footer p + p {
   }
 
   .hero .fields {
-    --columns: 6;
-  }
-
-  .hero .fields div {
-    grid-column: span 2;
-  }
-
-  .hero .fields div:nth-child(n + 4) {
-    grid-column: span 3;
+    --columns: 3;
   }
 }
 
 @media (max-width: 44rem) {
-  .about dl {
-    grid-template-columns: minmax(0, 1fr);
+  .top nav {
+    font-size: 0.9375rem;
   }
 
   .about ul {
-    grid-template-columns: 1fr 1fr;
+    columns: 1;
+  }
+
+  .controls {
+    gap: 0.4rem 1rem;
   }
 
   .controls fieldset {
@@ -1538,81 +1804,97 @@ footer p + p {
 
   .controls legend {
     float: none;
-    padding-bottom: 0.35rem;
+    width: 100%;
+    font-size: 0.9375rem;
+  }
+
+  .controls input + span {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.9375rem;
+    font-stretch: 80%;
   }
 
   .game,
-  .copies {
+  .copies,
+  .pair {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .copy {
-    padding-right: 0;
+  .hero .fields {
+    --columns: 2;
   }
 
-  .copy + .copy {
-    margin-top: 1.75rem;
-    padding: 1.75rem 0 0;
-    border-top: 2px dashed var(--line);
-    border-left: 0;
+  .plane {
+    height: 23rem;
+    margin-left: 2.6rem;
   }
 
-  .hero .fields div:nth-child(n) {
-    grid-column: span 3;
+  .tick-y {
+    text-indent: -2.6rem;
   }
 
-  .hero .fields div:last-child {
-    grid-column: 1 / -1;
+  .spot b {
+    max-width: 5.6rem;
+    font-size: 0.875rem;
+    font-stretch: 85%;
   }
 
-  .stripped,
-  #grupos {
-    --tick: 4%;
-    --step: 25px;
-  }
-
-  .stripped thead th:first-child {
-    width: 6.6rem;
-  }
-
-  #grupos thead th:first-child {
-    width: 4.8rem;
+  .barred thead th:first-child {
+    width: 5.2rem;
   }
 
   #grupos thead th:nth-child(2) {
-    width: 31%;
+    width: 34%;
   }
 
   .value {
     display: block;
   }
 
-  .strip {
-    width: round(down, 100%, var(--step));
-    height: 1.2rem;
+  .bar {
+    width: 100%;
   }
 
   .presets button {
-    flex: 1 1 auto;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.9375rem;
+    font-stretch: 80%;
+  }
+
+  .live {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.35rem 0.9rem 0.6rem;
+  }
+
+  .live p {
+    flex-wrap: nowrap;
+    line-height: 1.25;
+  }
+
+  .hundred {
+    grid-template-columns: repeat(50, 1fr);
+    gap: 1px;
+  }
+
+  .answers > section {
+    padding: 1rem 0.9rem;
   }
 
   .ruler {
     --name: 0;
-    margin-right: 0.5rem;
   }
 
   .ruler-row {
     grid-template-columns: 1fr;
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
   }
 
   .ruler-track {
     height: 1.6rem;
   }
 
-  /* Nesta escala o intervalo cabe dentro do ponto. Ele continua na tabela dos números. */
-  .interval {
-    display: none;
+  .month {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .limit {
@@ -1623,35 +1905,13 @@ footer p + p {
     grid-column: 1 / -1;
   }
 
-  .roll {
-    --years: 2.2rem;
-    --gap: 0.6rem;
-  }
-
-  .roll-head dl div {
-    padding: 0.3rem 0.4rem 0.4rem;
-  }
-
-  .roll-head dt {
-    line-height: 1.15;
-  }
-
-  .roll-head dd {
-    font-size: 1.15rem;
-  }
-
-  .rule {
-    font-size: 0;
-  }
-
-  /* No celular, o carnê deita: um mês por linha, com barras horizontais. */
+  /* No celular, os meses deitam: um por linha, com barras horizontais. */
   .coupons {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .coupon + .coupon {
-    border-top: 2px dashed var(--line);
-    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 
   .coupon legend {
@@ -1728,41 +1988,35 @@ footer p + p {
   }
 }
 
-/* No alto contraste do sistema, as cores somem. Os desenhos e a opção escolhida guardam a tinta. */
+/* No alto contraste do sistema, as cores somem. Os desenhos e a opção escolhida guardam as delas. */
 @media (forced-colors: active) {
   .controls input:checked + span,
   .presets button[aria-pressed="true"],
-  .bars,
-  .strip,
+  .crowd,
+  .columns,
+  .bar,
   .meter,
   .fill,
   .key i,
-  .marked,
+  .hundred,
+  .split i,
+  .flow span,
   .bands .chosen,
-  .paper,
-  .ruler {
+  .spot,
+  .ruler,
+  .rule-share {
     forced-color-adjust: none;
   }
 
-  .bars,
-  .strip,
-  .meter,
-  .fill,
-  .paper,
+  .crowd,
   .ruler {
     background-color: #fff;
-    color: #000;
+    color: var(--ink);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
   }
 }

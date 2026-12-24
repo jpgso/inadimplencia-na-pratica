@@ -62,3 +62,10 @@ bcb:
 # Grava os dados que a página lê, em docs/data
 pagina:
     uv run python -m credit_risk.panel
+
+# Refaz os cartões de compartilhamento, o GIF e o vídeo com os dados da página (precisa do Node.js)
+midia:
+    uv run video/imagens.py
+    npm --prefix video ci
+    npm --prefix video run fila
+    npm --prefix video run capa

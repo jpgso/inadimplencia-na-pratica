@@ -2,7 +2,7 @@
 
 [![Testes](https://github.com/jpgso/inadimplencia-na-pratica/actions/workflows/testes.yml/badge.svg)](https://github.com/jpgso/inadimplencia-na-pratica/actions/workflows/testes.yml)
 
-[![Código de barras em que cada barra reúne 200 clientes e a parte preta é a que não pagou](docs/img/cartao.png)](https://jpgso.github.io/inadimplencia-na-pratica/)
+[![Pontos vermelhos, os clientes que não pagaram, saem do sorteio e vão para o começo da fila montada pelo modelo](docs/img/fila.gif)](https://jpgso.github.io/inadimplencia-na-pratica/)
 
 Três hipóteses do meu TCC sobre risco de crédito, testadas com dados abertos. Na
 **[página do projeto](https://jpgso.github.io/inadimplencia-na-pratica/)** você muda a ordem da fila de cobrança, tenta descobrir
@@ -35,6 +35,7 @@ uv run just test
 uv run just tudo        # baixa a base e refaz os modelos e a página, em cerca de 10 minutos com 4 núcleos
 uv run just bcb         # atualiza as séries do Banco Central e a previsão
 uv run just ver-pagina  # http://localhost:8000
+uv run just midia       # refaz o vídeo, o GIF e os cartões; precisa do Node.js
 ```
 
 ## O que olhar no código
@@ -59,7 +60,8 @@ para decidir o crédito de ninguém.
 
 ## Licença e fontes
 
-Código com licença [MIT](LICENSE). Os dados e as fontes tipográficas mantêm as licenças de origem.
+Código com licença [MIT](LICENSE). Os dados e as fontes tipográficas mantêm as licenças de origem. O vídeo usa o
+[Remotion](https://www.remotion.dev/docs/license), gratuito para pessoas e empresas de até três funcionários.
 
 - Yeh, I. (2009). [Default of Credit Card Clients](https://doi.org/10.24432/C55S3H). UCI Machine Learning Repository,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os dados foram adaptados.

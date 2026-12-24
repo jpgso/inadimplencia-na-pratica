@@ -28,6 +28,13 @@ export function setupLosses({ portfolio, expected, observed }) {
       ...rows.map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value))),
     );
 
+  /** Uma barra em duas partes, com o nome de cada uma embaixo. */
+  const split = (bar, parts) => {
+    const total = parts.reduce((sum, [, value]) => sum + value, 0);
+    bar.replaceChildren(...parts.map(([label, value, color]) =>
+      el('span', { '--part': total ? value / total : 0 }, el('i', { className: color }), label)));
+  };
+
   function update() {
     const premises = {};
     for (const input of form.querySelectorAll('input')) {
@@ -49,6 +56,8 @@ export function setupLosses({ portfolio, expected, observed }) {
       ['Perda esperada', millions(forecast.lost)],
       ['Perda sobre a carteira', `${decimal(1)((100 * forecast.lost) / portfolio.bill)}%`],
     ]);
+    split($('barra-familia'), [['Fatura', actual.exposure, 'red'], ['Juros', actual.interest, 'ink']]);
+    split($('barra-banco'), [['Perda', forecast.lost, 'red'], ['Recupera', forecast.recovered, 'blue']]);
     const gap = forecast.exposure / actual.exposure - 1;
     $('perdas-conferencia').textContent =
       `Conferência: o modelo previa ${int(expected.clients)} clientes sem pagar e ${millions(forecast.exposure, 1)} parados. ` +

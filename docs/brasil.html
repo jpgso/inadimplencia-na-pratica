@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="blue">
+<html lang="pt-BR" class="brazil">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,18 +11,19 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://jpgso.github.io/inadimplencia-na-pratica/brasil.html">
 <meta property="og:title" content="O atraso das famílias brasileiras é o maior desde 2011">
-<meta property="og:description" content="Três séries do Banco Central impressas mês a mês, com a previsão dos próximos doze.">
-<meta property="og:image" content="https://jpgso.github.io/inadimplencia-na-pratica/img/cartao.png">
+<meta property="og:description" content="Três séries do Banco Central, mês a mês, com a previsão dos próximos doze.">
+<meta property="og:image" content="https://jpgso.github.io/inadimplencia-na-pratica/img/cartao-brasil.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1b3f94">
+<meta name="theme-color" content="#c8161d">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/letreiro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/formulario.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="preload" href="data/brazil.json" as="fetch" crossorigin>
 <script type="module" src="js/brazil.js"></script>
 </head>
 <body>
-<a class="skip" href="#bobina">Ir para o conteúdo</a>
+<a class="skip" href="#series">Ir para o conteúdo</a>
 
 <header class="top">
   <a class="brand" href="./">Inadimplência na prática</a>
@@ -34,27 +35,31 @@
 
 <main>
 
-<div class="hero-text">
-  <h1>O atraso das famílias é o maior desde 2011</h1>
-  <p class="lead">De cada R$ 100 emprestados a elas, R$ <span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span> estão atrasados há mais de 90 dias. A dívida soma <span data-ref="brasil_series.debt" data-as="pts0">50%</span> da renda de um ano. Os números são do Banco Central e não entram no <a href="./">modelo de crédito</a>, que usa clientes de Taiwan. Role a página: cada linha impressa é um mês, até a previsão dos próximos doze.</p>
-  <noscript><p class="lead">A bobina precisa de JavaScript. Os números também estão no <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">relatório</a>.</p></noscript>
-</div>
-
-<section class="roll" id="bobina" aria-label="Três séries mês a mês">
-  <div class="roll-head">
+<section class="red-band" id="series" aria-labelledby="series-titulo">
+  <h1 id="series-titulo">O atraso das famílias é o maior desde 2011</h1>
+  <p class="lead">De cada R$ 100 emprestados a elas, R$ <span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span> estão atrasados há mais de 90 dias. Os números são do Banco Central e não entram no <a href="./">modelo de crédito</a>, que usa clientes de Taiwan.</p>
+  <noscript><p class="lead">Os gráficos precisam de JavaScript. Os números também estão no <a href="https://github.com/jpgso/inadimplencia-na-pratica/tree/main/reports">relatório</a>.</p></noscript>
+  <div class="month">
     <p id="mes">Último mês publicado</p>
-    <dl>
-      <div><dt>Atraso acima de 90 dias</dt><dd id="v-delinquency"><span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span>%</dd></div>
-      <div><dt>Dívida sobre a renda anual</dt><dd id="v-debt"><span data-ref="brasil_series.debt" data-as="dec2">50,02</span>%</dd></div>
-      <div><dt>Renda gasta com a dívida</dt><dd id="v-debt_service"><span data-ref="brasil_series.debt_service" data-as="dec2">29,02</span>%</dd></div>
-    </dl>
+    <input type="range" id="mes-lido" min="0" max="1" value="1" aria-label="Mês em leitura">
   </div>
-  <div class="paper" id="papel" aria-hidden="true">
-    <div class="years"></div>
-    <div class="line" id="linha"></div>
-  </div>
-  <p class="key"><span><i></i>Mês publicado</span> <span><i class="forecast"></i>Previsão</span> <span><i class="whisker"></i>Faixa de 80%</span></p>
-  <p class="caption">As barras começam no zero, e cada coluna tem a sua escala. Não há previsão para a renda gasta com juros e parcelas.</p>
+  <figure class="series-figure">
+    <figcaption><b id="v-delinquency"><span data-ref="brasil_series.delinquency" data-as="dec2">6,13</span>%</b> Crédito atrasado há mais de 90 dias</figcaption>
+    <svg class="chart tall" id="g-delinquency" aria-hidden="true"></svg>
+  </figure>
+  <p class="key"><span><i class="stroke"></i>Mês publicado</span> <span><i class="stroke dotted"></i>Previsão</span> <span><i class="range"></i>Faixa de 80%</span></p>
+</section>
+
+<section class="pair" aria-label="Dívida e renda das famílias">
+  <figure class="series-figure">
+    <figcaption><b id="v-debt"><span data-ref="brasil_series.debt" data-as="dec2">50,02</span>%</b> Dívida sobre a renda de um ano</figcaption>
+    <svg class="chart" id="g-debt" aria-hidden="true"></svg>
+  </figure>
+  <figure class="series-figure">
+    <figcaption><b id="v-debt_service"><span data-ref="brasil_series.debt_service" data-as="dec2">29,02</span>%</b> Renda gasta com juros e parcelas</figcaption>
+    <svg class="chart" id="g-debt_service" aria-hidden="true"></svg>
+  </figure>
+  <p class="caption">Passe o dedo ou o mouse para ler um mês nos três gráficos. Cada um tem a sua escala, e nenhuma começa no zero. Não há previsão para a renda gasta com juros e parcelas.</p>
   <details id="meses"><summary>Ver os números mês a mês</summary></details>
 </section>
 
@@ -65,8 +70,8 @@
     <p>O Banco Central <a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/202509/rpm202509b6p.pdf">estimou</a> que a regra explica 0,53 dos 0,78 ponto de alta no primeiro semestre de 2025.</p>
   </div>
   <div class="sheet">
-    <p class="key">Alta da inadimplência no primeiro semestre de 2025. Cada traço é 0,01 ponto; o marca-texto é a parte da regra.</p>
-    <div class="strip rule-share" role="img" aria-label="53 de 78 traços marcados"></div>
+    <p class="key">Alta da inadimplência no primeiro semestre de 2025. Cada ponto vale 0,01; os escuros são a parte da regra.</p>
+    <div class="rule-share" role="img" aria-label="53 de 78 pontos marcados"></div>
     <p class="caption">A estimativa vale para famílias e empresas juntas e vai só até junho de 2025. Não há conta oficial para o que veio depois.</p>
   </div>
 </section>
@@ -96,7 +101,7 @@
 
 <section class="slip" id="instrucoes" aria-labelledby="instrucoes-titulo">
   <div class="stub">
-    <h2 id="instrucoes-titulo">Instruções</h2>
+    <h2 id="instrucoes-titulo">O que estes números não dizem</h2>
   </div>
   <div class="sheet">
     <ul>
